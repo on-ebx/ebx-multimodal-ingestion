@@ -1,0 +1,164 @@
+{
+ "format": "ebx-form-layout/1",
+ "name": "Fields read",
+ "model": "${model}",
+ "table": "/root/DocumentTypeField",
+ "locales": [
+  "en-US"
+ ],
+ "tabs": [
+  {
+   "id": "field",
+   "label": {
+    "en-US": "Field read",
+    "fr-FR": "Champ lu"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "hero",
+        "id": "hero",
+        "title": "/label",
+        "sub": [
+         "/type",
+         "/dataType",
+         "/target"
+        ],
+        "chips": [
+         "/included"
+        ],
+        "hideCreate": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 2,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "ai",
+        "title": {
+         "en-US": "What the AI looks for",
+         "fr-FR": "Ce que l'IA cherche"
+        },
+        "fields": [
+         {
+          "p": "/label"
+         },
+         {
+          "p": "/name"
+         },
+         {
+          "p": "/hint",
+          "w": "area",
+          "wide": true
+         },
+         {
+          "p": "/dataType"
+         },
+         {
+          "p": "/options",
+          "w": "area",
+          "wide": true
+         },
+         {
+          "p": "/unit"
+         }
+        ]
+       }
+      ],
+      [
+       {
+        "type": "panel",
+        "id": "use",
+        "title": {
+         "en-US": "How it is used",
+         "fr-FR": "Comment il sert"
+        },
+        "fields": [
+         {
+          "p": "/included"
+         },
+         {
+          "p": "/required"
+         },
+         {
+          "p": "/keyField"
+         },
+         {
+          "p": "/translatable"
+         },
+         {
+          "p": "/sortOrder"
+         }
+        ]
+       }
+      ]
+     ],
+     "ratio": "21"
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "where",
+        "title": {
+         "en-US": "Where the value goes",
+         "fr-FR": "Où va la valeur"
+        },
+        "fields": [
+         {
+          "p": "/target"
+         },
+         {
+          "p": "/type"
+         },
+         {
+          "p": "/id"
+         }
+        ],
+        "note": {
+         "en-US": "field:<path> for a field of the table, attribute:<code> for a PIM attribute.",
+         "fr-FR": "field:<chemin> pour un champ de la table, attribute:<code> pour un attribut du PIM."
+        }
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "label": {
+    "en-US": "History",
+    "fr-FR": "Historique"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "recordInfo",
+        "id": "info",
+        "style": "grid",
+        "relative": true,
+        "hideCreate": true
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "x-revision": 2
+}

@@ -1,0 +1,139 @@
+{
+ "format": "ebx-form-layout/1",
+ "name": "Accuracy runs",
+ "model": "${model}",
+ "table": "/root/AccuracyRun",
+ "locales": [
+  "en-US"
+ ],
+ "tabs": [
+  {
+   "id": "run",
+   "label": {
+    "en-US": "Accuracy run",
+    "fr-FR": "Mesure de précision"
+   },
+   "count": [
+    "/results"
+   ],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "hero",
+        "id": "hero",
+        "title": "/type",
+        "sub": [
+         "/model",
+         "/startedOn"
+        ],
+        "chips": [
+         "/status"
+        ],
+        "hideCreate": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 2,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "score",
+        "title": {
+         "en-US": "Score",
+         "fr-FR": "Score"
+        },
+        "fields": [
+         {
+          "p": "/accuracy"
+         },
+         {
+          "p": "/fieldsRight"
+         },
+         {
+          "p": "/fieldsWrong"
+         },
+         {
+          "p": "/fieldsMissed"
+         },
+         {
+          "p": "/documents"
+         },
+         {
+          "p": "/durationMs"
+         }
+        ],
+        "ro": true
+       }
+      ],
+      [
+       {
+        "type": "chart",
+        "id": "outcomes",
+        "title": {
+         "en-US": "Fields by outcome",
+         "fr-FR": "Champs par résultat"
+        },
+        "a": "/results",
+        "by": "/outcome",
+        "measure": {
+         "fn": "count"
+        },
+        "shape": "donut",
+        "hideCreate": true
+       }
+      ]
+     ],
+     "ratio": "21"
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "grid",
+        "id": "results",
+        "title": {
+         "en-US": "Results by field",
+         "fr-FR": "Résultats par champ"
+        },
+        "a": "/results",
+        "style": "native"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "label": {
+    "en-US": "History",
+    "fr-FR": "Historique"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "recordInfo",
+        "id": "info",
+        "style": "grid",
+        "relative": true,
+        "hideCreate": true
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "x-revision": 2
+}

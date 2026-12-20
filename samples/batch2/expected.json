@@ -1,0 +1,108 @@
+{
+ "fiche-technique-AURELE-AU-D1188-fr.pdf": {
+  "type": "PRODUCT_SPEC_DRESS",
+  "case": "French-only sheet: English fields stay empty",
+  "values": {
+   "id": "AU-D1188",
+   "name": "Robe chemise Céleste en popeline",
+   "brand": "AURELE",
+   "composition": "100 % coton",
+   "care": "Lavage en machine à 30 °C",
+   "price": "165.00",
+   "currency": "EUR",
+   "countryOfOrigin": "France",
+   "DRESS_LENGTH": "Midi",
+   "SLEEVE": "Manches longues",
+   "NECKLINE": "Col chemise"
+  }
+ },
+ "spec-sheet-NORDLYS-NL-K0512.pdf": {
+  "type": "PRODUCT_SPEC_KNIT",
+  "case": "Values in running text, not in a table",
+  "values": {
+   "id": "NL-K0512",
+   "nameEn": "Skagen cable-knit cardigan",
+   "brand": "NORDLYS",
+   "composition": "70% wool, 30% alpaca",
+   "care": "Hand wash cold",
+   "price": "189.00",
+   "currency": "EUR",
+   "countryOfOrigin": "Portugal",
+   "KNIT_GAUGE": "7",
+   "NECKLINE": "V-neck",
+   "SLEEVE": "Long sleeve"
+  }
+ },
+ "supplier-setup-Kestrel-Fabrics-scan.pdf": {
+  "type": "SUPPLIER_SETUP",
+  "case": "Scanned PDF, no text layer: read from the page image",
+  "values": {
+   "legalName": "Kestrel Fabrics Inc.",
+   "entityType": "CORP",
+   "taxId": "98-7654321",
+   "street": "1200 Loom Street",
+   "city": "Paterson",
+   "state": "NJ",
+   "postalCode": "07501",
+   "country": "US",
+   "contactName": "Robin Achebe",
+   "contactEmail": "billing@kestrel-fabrics.example",
+   "contactPhone": "(973) 555-0172",
+   "paymentMethod": "CHECK",
+   "domestic": "true"
+  }
+ },
+ "nda-oneway-Northgate-Larkspur.pdf": {
+  "type": "NDA",
+  "case": "One-way NDA: mutual = false; term written in years",
+  "values": {
+   "title": "NDA - Northgate Outfitters / Larkspur Design Studio",
+   "contractType": "NDA",
+   "firstParty": "Northgate Outfitters LLC",
+   "secondParty": "Larkspur Design Studio",
+   "effectiveDate": "2026-11-16",
+   "termMonths": "12",
+   "confidentialityYears": "5",
+   "governingLaw": "State of New Jersey",
+   "mutual": "false",
+   "signedBy": "Avery Lindqvist; Jordan Mbeki"
+  }
+ },
+ "quote-Q-2026-0587-Harborline.pdf": {
+  "type": "QUOTE",
+  "case": "Euro amounts with comma decimals; dates written day-first",
+  "values": {
+   "number": "Q-2026-0587",
+   "customer": "Maison Aurèle SAS",
+   "issuedBy": "Harborline Textiles LLC",
+   "quoteDate": "2026-12-09",
+   "expiryDate": "2027-02-09",
+   "currency": "EUR",
+   "total": "7140.00",
+   "paymentTerms": "30 days end of month"
+  },
+  "lines": [
+   [
+    "1",
+    "Washed linen fabric, natural, 150 cm wide (metres)",
+    "1200",
+    "4,80",
+    "5 760,00"
+   ],
+   [
+    "2",
+    "Cotton poplin, white, 145 cm wide (metres)",
+    "400",
+    "3,10",
+    "1 240,00"
+   ],
+   [
+    "3",
+    "Swatch cards",
+    "20",
+    "7,00",
+    "140,00"
+   ]
+  ]
+ }
+}

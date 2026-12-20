@@ -1,0 +1,32 @@
+{
+ "supplier-setup-Orchard-Lane-Mills.xml": {
+  "type": "SUPPLIER_SETUP",
+  "values": {
+   "legalName": "Orchard Lane Mills Inc.",
+   "dbaName": "Orchard Lane",
+   "taxId": "84-3321907",
+   "formationDate": "2015-06-02",
+   "street": "77 Weaver Road",
+   "city": "Lowell",
+   "state": "MA",
+   "postalCode": "01852",
+   "country": "US",
+   "contactName": "Morgan Pell",
+   "contactEmail": "ap@orchardlane.example",
+   "contactPhone": "(978) 555-0119"
+  }
+ },
+ "quote-Q-2026-0611-Orchard-Lane.json": {
+  "type": "QUOTE",
+  "values": {
+   "number": "Q-2026-0611",
+   "customer": "Quillmere Retail Group Inc.",
+   "issuedBy": "Orchard Lane Mills Inc.",
+   "quoteDate": "2026-12-01",
+   "expiryDate": "2027-01-15",
+   "currency": "USD",
+   "total": "9840.00",
+   "paymentTerms": "Net 30"
+  }
+ }
+}

@@ -1,0 +1,213 @@
+{
+ "format": "ebx-form-layout/1",
+ "name": "Documents",
+ "model": "${model}",
+ "table": "/root/Document",
+ "locales": [
+  "en-US"
+ ],
+ "tabs": [
+  {
+   "id": "doc",
+   "label": {
+    "en-US": "Document",
+    "fr-FR": "Document"
+   },
+   "count": [
+    "/drafts"
+   ],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "hero",
+        "id": "hero",
+        "title": "/fileName",
+        "sub": [
+         "/typeName",
+         "/uploadedBy",
+         "/uploadedOn"
+        ],
+        "chips": [
+         "/status"
+        ],
+        "hideCreate": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 2,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "read",
+        "title": {
+         "en-US": "What was read",
+         "fr-FR": "Ce qui a été lu"
+        },
+        "fields": [
+         {
+          "p": "/valuesFound"
+         },
+         {
+          "p": "/valuesAsked"
+         },
+         {
+          "p": "/valuesToCheck"
+         },
+         {
+          "p": "/averageConfidence"
+         },
+         {
+          "p": "/result"
+         },
+         {
+          "p": "/message",
+          "w": "area",
+          "wide": true
+         }
+        ],
+        "ro": true,
+        "note": {
+         "en-US": "Open Review to check the values against the document, side by side, and approve them into the master.",
+         "fr-FR": "Ouvrez Vérifier pour contrôler les valeurs face au document et les approuver dans le référentiel."
+        }
+       }
+      ],
+      [
+       {
+        "type": "actions",
+        "id": "next",
+        "title": {
+         "en-US": "Next step",
+         "fr-FR": "Étape suivante"
+        },
+        "hideCreate": true,
+        "items": [
+         {
+          "label": {
+           "en-US": "Review and approve",
+           "fr-FR": "Vérifier et approuver"
+          },
+          "service": "ebx-multimodal-ingestion@Review",
+          "tone": "accent"
+         },
+         {
+          "label": {
+           "en-US": "Upload more documents",
+           "fr-FR": "Déposer d'autres documents"
+          },
+          "service": "ebx-multimodal-ingestion@Upload"
+         }
+        ]
+       },
+       {
+        "type": "panel",
+        "id": "file",
+        "title": {
+         "en-US": "File",
+         "fr-FR": "Fichier"
+        },
+        "fields": [
+         {
+          "p": "/type"
+         },
+         {
+          "p": "/typeDetected"
+         },
+         {
+          "p": "/format"
+         },
+         {
+          "p": "/pages"
+         },
+         {
+          "p": "/sizeBytes"
+         },
+         {
+          "p": "/fromImage"
+         }
+        ],
+        "ro": true
+       }
+      ]
+     ],
+     "ratio": "21"
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "grid",
+        "id": "drafts",
+        "title": {
+         "en-US": "Records proposed",
+         "fr-FR": "Enregistrements proposés"
+        },
+        "a": "/drafts",
+        "style": "native"
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "timing",
+        "title": {
+         "en-US": "Reading",
+         "fr-FR": "Lecture"
+        },
+        "fields": [
+         {
+          "p": "/id"
+         },
+         {
+          "p": "/readOn"
+         },
+         {
+          "p": "/durationMs"
+         }
+        ],
+        "ro": true
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "label": {
+    "en-US": "History",
+    "fr-FR": "Historique"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "recordInfo",
+        "id": "info",
+        "style": "grid",
+        "relative": true,
+        "hideCreate": true
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "x-revision": 2
+}

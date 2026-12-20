@@ -1,0 +1,116 @@
+{
+ "format": "ebx-form-layout/1",
+ "name": "Test documents",
+ "model": "${model}",
+ "table": "/root/TestDocument",
+ "locales": [
+  "en-US"
+ ],
+ "tabs": [
+  {
+   "id": "test",
+   "label": {
+    "en-US": "Test document",
+    "fr-FR": "Document de test"
+   },
+   "count": [
+    "/results"
+   ],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "hero",
+        "id": "hero",
+        "title": "/document",
+        "sub": [
+         "/description"
+        ],
+        "chips": [],
+        "hideCreate": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "expected",
+        "title": {
+         "en-US": "Expected values",
+         "fr-FR": "Valeurs attendues"
+        },
+        "fields": [
+         {
+          "p": "/document"
+         },
+         {
+          "p": "/description",
+          "w": "area",
+          "wide": true
+         },
+         {
+          "p": "/expected",
+          "w": "area",
+          "wide": true
+         }
+        ],
+        "note": {
+         "en-US": "One line per field: name=value. Only synthetic or approved test documents.",
+         "fr-FR": "Une ligne par champ : nom=valeur. Uniquement des documents de test fictifs ou autorisés."
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "grid",
+        "id": "results",
+        "title": {
+         "en-US": "Results",
+         "fr-FR": "Résultats"
+        },
+        "a": "/results",
+        "style": "native"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "label": {
+    "en-US": "History",
+    "fr-FR": "Historique"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "recordInfo",
+        "id": "info",
+        "style": "grid",
+        "relative": true,
+        "hideCreate": true
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "x-revision": 2
+}

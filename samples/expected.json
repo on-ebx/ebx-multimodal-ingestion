@@ -1,0 +1,132 @@
+{
+ "spec-sheet-NORDLYS-NL-D2041.pdf": {
+  "type": "PRODUCT_SPEC_DRESS",
+  "values": {
+   "id": "NL-D2041",
+   "nameEn": "Fjord linen midi dress",
+   "name": "Robe midi en lin Fjord",
+   "brand": "NORDLYS",
+   "composition": "100% linen",
+   "care": "Machine wash cold, line dry",
+   "price": "149.00",
+   "currency": "EUR",
+   "countryOfOrigin": "Portugal",
+   "DRESS_LENGTH": "Midi",
+   "SLEEVE": "Short sleeve",
+   "NECKLINE": "V-neck",
+   "PATTERN": "Plain",
+   "WASH_TEMP": "30"
+  }
+ },
+ "spec-sheet-BRUME-BR-K318.pdf": {
+  "type": "PRODUCT_SPEC_KNIT",
+  "values": {
+   "id": "BR-K318",
+   "nameEn": "Harbour merino crew sweater",
+   "name": "Pull col rond Harbour en mérinos",
+   "brand": "BRUME",
+   "composition": "80% merino wool, 20% polyamide",
+   "care": "Hand wash, dry flat",
+   "price": "119.00",
+   "currency": "EUR",
+   "countryOfOrigin": "Italy",
+   "KNIT_GAUGE": "12",
+   "NECKLINE": "Crew neck",
+   "SLEEVE": "Long sleeve"
+  }
+ },
+ "supplier-setup-Harborline-Textiles.pdf": {
+  "type": "SUPPLIER_SETUP",
+  "values": {
+   "legalName": "Harborline Textiles LLC",
+   "dbaName": "Harborline",
+   "entityType": "LLC",
+   "taxId": "12-3456789",
+   "registrationId": "0450012345",
+   "formationDate": "2019-03-14",
+   "street": "410 Pier Avenue, Suite 12",
+   "city": "Bayonne",
+   "state": "NJ",
+   "postalCode": "07002",
+   "country": "US",
+   "contactName": "Dana Whitcombe",
+   "contactEmail": "ap@harborline-textiles.example",
+   "contactPhone": "(201) 555-0148",
+   "paymentMethod": "EFT",
+   "domestic": "true",
+   "servicesInUs": "true"
+  }
+ },
+ "nda-Quillmere-Brightwater.pdf": {
+  "type": "NDA",
+  "values": {
+   "title": "NDA - Quillmere Retail Group / Brightwater Supply Co.",
+   "contractType": "NDA",
+   "firstParty": "Quillmere Retail Group Inc.",
+   "secondParty": "Brightwater Supply Co.",
+   "effectiveDate": "2026-10-01",
+   "termMonths": "24",
+   "confidentialityYears": "3",
+   "governingLaw": "State of New York",
+   "mutual": "true",
+   "signedBy": "Morgan Ellery; Priya Castellanos"
+  }
+ },
+ "quote-Q-2026-0412-Brightwater.pdf": {
+  "type": "QUOTE",
+  "values": {
+   "number": "Q-2026-0412",
+   "customer": "Quillmere Retail Group Inc.",
+   "issuedBy": "Brightwater Supply Co.",
+   "quoteDate": "2026-12-02",
+   "expiryDate": "2027-01-31",
+   "currency": "USD",
+   "total": "18772.50",
+   "paymentTerms": "Net 45"
+  },
+  "lines": [
+   [
+    "1",
+    "Linen midi dress, private label, sizes XS-XL",
+    "600",
+    "21.50",
+    "12900.00"
+   ],
+   [
+    "2",
+    "Merino crew sweater, private label",
+    "250",
+    "19.80",
+    "4950.00"
+   ],
+   [
+    "3",
+    "Hang tags and care labels, printed",
+    "850",
+    "0.65",
+    "552.50"
+   ],
+   [
+    "4",
+    "Pre-production samples (set of 10)",
+    "1",
+    "370.00",
+    "370.00"
+   ]
+  ]
+ },
+ "spec-sheet-AURELE-AU-D0907-photo.jpg": {
+  "type": "PRODUCT_SPEC_DRESS",
+  "values": {
+   "id": "AU-D0907",
+   "nameEn": "Soleil wrap dress",
+   "brand": "AURELE",
+   "composition": "100% viscose",
+   "price": "189.00",
+   "currency": "EUR",
+   "countryOfOrigin": "France",
+   "DRESS_LENGTH": "Maxi",
+   "NECKLINE": "Wrap"
+  }
+ }
+}

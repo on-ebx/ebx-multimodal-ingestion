@@ -1,0 +1,126 @@
+{
+ "format": "ebx-form-layout/1",
+ "name": "Contracts",
+ "model": "${model}",
+ "table": "/root/Contract",
+ "locales": [
+  "en-US"
+ ],
+ "tabs": [
+  {
+   "id": "contract",
+   "label": {
+    "en-US": "Contract",
+    "fr-FR": "Contrat"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "hero",
+        "id": "hero",
+        "title": "/title",
+        "sub": [
+         "/contractType",
+         "/effectiveDate"
+        ],
+        "chips": [
+         "/mutual"
+        ],
+        "hideCreate": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 2,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "parties",
+        "title": {
+         "en-US": "Parties",
+         "fr-FR": "Parties"
+        },
+        "fields": [
+         {
+          "p": "/title"
+         },
+         {
+          "p": "/contractType"
+         },
+         {
+          "p": "/firstParty"
+         },
+         {
+          "p": "/secondParty"
+         },
+         {
+          "p": "/signedBy"
+         }
+        ]
+       }
+      ],
+      [
+       {
+        "type": "panel",
+        "id": "terms",
+        "title": {
+         "en-US": "Terms",
+         "fr-FR": "Conditions"
+        },
+        "fields": [
+         {
+          "p": "/effectiveDate"
+         },
+         {
+          "p": "/termMonths"
+         },
+         {
+          "p": "/confidentialityYears"
+         },
+         {
+          "p": "/governingLaw"
+         },
+         {
+          "p": "/mutual"
+         }
+        ]
+       }
+      ]
+     ],
+     "ratio": "21"
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "label": {
+    "en-US": "History",
+    "fr-FR": "Historique"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "recordInfo",
+        "id": "info",
+        "style": "grid",
+        "relative": true,
+        "hideCreate": true
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "x-revision": 2
+}

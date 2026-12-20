@@ -1,0 +1,345 @@
+{
+ "Supplier": [
+  {
+   "name": "legalName",
+   "label": "Legal name",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "dbaName",
+   "label": "Doing business as",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "entityType",
+   "label": "Kind of entity",
+   "type": "OPTION",
+   "options": {
+    "LLC": "Limited liability company",
+    "CORP": "Corporation",
+    "PARTNERSHIP": "Partnership",
+    "SOLE": "Sole proprietor",
+    "OTHER": "Other"
+   }
+  },
+  {
+   "name": "taxId",
+   "label": "Tax identification number",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "registrationId",
+   "label": "State registration number",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "formationDate",
+   "label": "Formed on",
+   "type": "DATE",
+   "options": {}
+  },
+  {
+   "name": "street",
+   "label": "Street",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "city",
+   "label": "City",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "state",
+   "label": "State or province",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "postalCode",
+   "label": "Postal code",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "country",
+   "label": "Country",
+   "type": "OPTION",
+   "options": {
+    "US": "United States",
+    "CA": "Canada",
+    "GB": "United Kingdom",
+    "FR": "France",
+    "DE": "Germany",
+    "IN": "India",
+    "OTHER": "Other"
+   }
+  },
+  {
+   "name": "contactName",
+   "label": "Billing contact",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "contactEmail",
+   "label": "Contact email",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "contactPhone",
+   "label": "Contact phone",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "paymentMethod",
+   "label": "Payment method",
+   "type": "OPTION",
+   "options": {
+    "EFT": "Electronic funds transfer",
+    "CHECK": "Check"
+   }
+  },
+  {
+   "name": "domestic",
+   "label": "Based in the United States",
+   "type": "BOOLEAN",
+   "options": {}
+  },
+  {
+   "name": "servicesInUs",
+   "label": "Performs services in the United States",
+   "type": "BOOLEAN",
+   "options": {}
+  }
+ ],
+ "Contract": [
+  {
+   "name": "title",
+   "label": "Title",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "contractType",
+   "label": "Kind of agreement",
+   "type": "OPTION",
+   "options": {
+    "NDA": "Non-disclosure agreement",
+    "MSA": "Master services agreement",
+    "ORDER": "Order form",
+    "OTHER": "Other"
+   }
+  },
+  {
+   "name": "firstParty",
+   "label": "First party",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "secondParty",
+   "label": "Second party",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "effectiveDate",
+   "label": "Effective on",
+   "type": "DATE",
+   "options": {}
+  },
+  {
+   "name": "termMonths",
+   "label": "Term (months)",
+   "type": "INTEGER",
+   "options": {}
+  },
+  {
+   "name": "confidentialityYears",
+   "label": "Confidentiality lasts (years)",
+   "type": "INTEGER",
+   "options": {}
+  },
+  {
+   "name": "governingLaw",
+   "label": "Governing law",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "mutual",
+   "label": "Mutual",
+   "type": "BOOLEAN",
+   "options": {}
+  },
+  {
+   "name": "signedBy",
+   "label": "Signed by",
+   "type": "TEXT",
+   "options": {}
+  }
+ ],
+ "Quote": [
+  {
+   "name": "number",
+   "label": "Quote number",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "customer",
+   "label": "Customer",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "issuedBy",
+   "label": "Issued by",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "quoteDate",
+   "label": "Quote date",
+   "type": "DATE",
+   "options": {}
+  },
+  {
+   "name": "expiryDate",
+   "label": "Valid until",
+   "type": "DATE",
+   "options": {}
+  },
+  {
+   "name": "currency",
+   "label": "Currency",
+   "type": "OPTION",
+   "options": {
+    "USD": "US dollar",
+    "EUR": "Euro",
+    "GBP": "Pound sterling",
+    "CAD": "Canadian dollar"
+   }
+  },
+  {
+   "name": "total",
+   "label": "Total",
+   "type": "NUMBER",
+   "options": {}
+  },
+  {
+   "name": "paymentTerms",
+   "label": "Payment terms",
+   "type": "TEXT",
+   "options": {}
+  }
+ ],
+ "QuoteLine": [
+  {
+   "name": "lineNumber",
+   "label": "Line",
+   "type": "INTEGER",
+   "options": {}
+  },
+  {
+   "name": "item",
+   "label": "Item",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "quantity",
+   "label": "Quantity",
+   "type": "NUMBER",
+   "options": {}
+  },
+  {
+   "name": "unitPrice",
+   "label": "Unit price",
+   "type": "NUMBER",
+   "options": {}
+  },
+  {
+   "name": "amount",
+   "label": "Amount",
+   "type": "NUMBER",
+   "options": {}
+  }
+ ],
+ "Dress": [
+  {
+   "name": "id",
+   "label": "Identifier",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "name",
+   "label": "Name",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "nameEn",
+   "label": "Name (English)",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "composition",
+   "label": "Composition",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "care",
+   "label": "Care instructions",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "price",
+   "label": "Price",
+   "type": "NUMBER",
+   "options": {}
+  },
+  {
+   "name": "brand",
+   "label": "Brand",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "countryOfOrigin",
+   "label": "Country of origin",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "DRESS_LENGTH",
+   "label": "Dress length",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "SLEEVE",
+   "label": "Sleeve length",
+   "type": "TEXT",
+   "options": {}
+  },
+  {
+   "name": "NECKLINE",
+   "label": "Neckline",
+   "type": "TEXT",
+   "options": {}
+  }
+ ]
+}

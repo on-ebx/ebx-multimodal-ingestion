@@ -1,0 +1,238 @@
+{
+ "format": "ebx-form-layout/1",
+ "name": "Document types",
+ "model": "${model}",
+ "table": "/root/DocumentType",
+ "locales": [
+  "en-US"
+ ],
+ "tabs": [
+  {
+   "id": "type",
+   "label": {
+    "en-US": "Document type",
+    "fr-FR": "Type de document"
+   },
+   "count": [
+    "/fields",
+    "/documents"
+   ],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "hero",
+        "id": "hero",
+        "title": "/name",
+        "sub": [
+         "/code",
+         "/targetKind",
+         "/targetDataset"
+        ],
+        "chips": [
+         "/active"
+        ],
+        "hideCreate": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 2,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "what",
+        "title": {
+         "en-US": "What it is",
+         "fr-FR": "Ce que c'est"
+        },
+        "fields": [
+         {
+          "p": "/code"
+         },
+         {
+          "p": "/name"
+         },
+         {
+          "p": "/description",
+          "w": "area",
+          "wide": true
+         },
+         {
+          "p": "/active"
+         }
+        ]
+       },
+       {
+        "type": "panel",
+        "id": "target",
+        "title": {
+         "en-US": "What it fills",
+         "fr-FR": "Ce qu'il remplit"
+        },
+        "fields": [
+         {
+          "p": "/targetKind"
+         },
+         {
+          "p": "/targetDataspace"
+         },
+         {
+          "p": "/targetDataset"
+         },
+         {
+          "p": "/targetTable"
+         },
+         {
+          "p": "/pimFamily"
+         }
+        ],
+        "note": {
+         "en-US": "A PIM product always goes to /root/Product with the attributes of its family and parent families.",
+         "fr-FR": "Un produit du PIM va toujours dans /root/Product avec les attributs de sa famille et de ses parents."
+        }
+       }
+      ],
+      [
+       {
+        "type": "actions",
+        "id": "next",
+        "title": {
+         "en-US": "Next step",
+         "fr-FR": "Étape suivante"
+        },
+        "hideCreate": true,
+        "items": [
+         {
+          "label": {
+           "en-US": "Fill in the fields",
+           "fr-FR": "Remplir les champs"
+          },
+          "service": "ebx-multimodal-ingestion@FillFields",
+          "tone": "accent"
+         },
+         {
+          "label": {
+           "en-US": "Upload a document",
+           "fr-FR": "Déposer un document"
+          },
+          "service": "ebx-multimodal-ingestion@Upload"
+         }
+        ]
+       },
+       {
+        "type": "panel",
+        "id": "reading",
+        "title": {
+         "en-US": "Reading",
+         "fr-FR": "Lecture"
+        },
+        "fields": [
+         {
+          "p": "/languages"
+         },
+         {
+          "p": "/threshold"
+         }
+        ]
+       }
+      ]
+     ],
+     "ratio": "21"
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "grid",
+        "id": "fields",
+        "title": {
+         "en-US": "Fields read",
+         "fr-FR": "Champs lus"
+        },
+        "a": "/fields",
+        "style": "native"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "docs",
+   "label": {
+    "en-US": "Documents",
+    "fr-FR": "Documents"
+   },
+   "count": [
+    "/documents"
+   ],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "grid",
+        "id": "documents",
+        "title": {
+         "en-US": "Documents of this type",
+         "fr-FR": "Documents de ce type"
+        },
+        "a": "/documents",
+        "style": "native"
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "grid",
+        "id": "runs",
+        "title": {
+         "en-US": "Accuracy runs",
+         "fr-FR": "Mesures de précision"
+        },
+        "a": "/accuracyRuns",
+        "style": "native"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "label": {
+    "en-US": "History",
+    "fr-FR": "Historique"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "recordInfo",
+        "id": "info",
+        "style": "grid",
+        "relative": true,
+        "hideCreate": true
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "x-revision": 2
+}

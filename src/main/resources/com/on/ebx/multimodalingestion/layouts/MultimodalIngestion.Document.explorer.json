@@ -1,0 +1,406 @@
+{
+ "x-revision": 2,
+ "x-label": "Documents",
+ "format": "ebx-layout-designer/explorer",
+ "version": 1,
+ "title": {
+  "en-US": "Documents",
+  "fr-FR": "Documents"
+ },
+ "openTo": [],
+ "freshness": {
+  "mode": "auto"
+ },
+ "variants": [
+  {
+   "id": "std",
+   "name": {
+    "en-US": "Standard",
+    "fr-FR": "Standard"
+   },
+   "roles": [],
+   "layout": {
+    "search": {
+     "fields": [
+      "/fileName",
+      "/typeName",
+      "/uploadedBy",
+      "/result"
+     ],
+     "placeholder": {
+      "en-US": "Find a document: file name, kind, who uploaded it, record created…",
+      "fr-FR": "Trouver un document : nom du fichier, nature, déposant, enregistrement créé…"
+     }
+    },
+    "header": {
+     "links": [
+      {
+       "label": {
+        "en-US": "Upload documents",
+        "fr-FR": "Déposer des documents"
+       },
+       "service": "ebx-multimodal-ingestion@Upload"
+      },
+      {
+       "label": {
+        "en-US": "Document types",
+        "fr-FR": "Types de documents"
+       },
+       "table": "/root/DocumentType"
+      },
+      {
+       "label": {
+        "en-US": "Accuracy runs",
+        "fr-FR": "Mesures de précision"
+       },
+       "table": "/root/AccuracyRun"
+      },
+      {
+       "label": {
+        "en-US": "All documents as a table",
+        "fr-FR": "Tous les documents en table"
+       },
+       "table": "/root/Document"
+      }
+     ]
+    },
+    "facets": [
+     {
+      "id": "state",
+      "kind": "flags",
+      "title": {
+       "en-US": "Where it stands",
+       "fr-FR": "Où il en est"
+      },
+      "open": true,
+      "flags": [
+       {
+        "id": "toReview",
+        "label": {
+         "en-US": "Ready to review",
+         "fr-FR": "Prêt à vérifier"
+        },
+        "tone": "accent",
+        "when": {
+         "field": "/status",
+         "in": [
+          "READY"
+         ]
+        }
+       },
+       {
+        "id": "toCheck",
+        "label": {
+         "en-US": "Values to check",
+         "fr-FR": "Valeurs à vérifier"
+        },
+        "tone": "warn",
+        "when": {
+         "all": [
+          {
+           "field": "/status",
+           "in": [
+            "READY"
+           ]
+          },
+          {
+           "field": "/valuesToCheck",
+           "gt": 0
+          }
+         ]
+        }
+       },
+       {
+        "id": "reading",
+        "label": {
+         "en-US": "Being read",
+         "fr-FR": "En lecture"
+        },
+        "tone": "info",
+        "when": {
+         "field": "/status",
+         "in": [
+          "RECEIVED",
+          "READING"
+         ]
+        }
+       },
+       {
+        "id": "failed",
+        "label": {
+         "en-US": "Not read",
+         "fr-FR": "Non lu"
+        },
+        "tone": "bad",
+        "when": {
+         "field": "/status",
+         "in": [
+          "FAILED"
+         ]
+        }
+       },
+       {
+        "id": "approved",
+        "label": {
+         "en-US": "In the master",
+         "fr-FR": "Dans le référentiel"
+        },
+        "tone": "ok",
+        "when": {
+         "field": "/status",
+         "in": [
+          "APPROVED"
+         ]
+        }
+       },
+       {
+        "id": "image",
+        "label": {
+         "en-US": "Read from a scan or photo",
+         "fr-FR": "Lu depuis un scan ou une photo"
+        },
+        "tone": "muted",
+        "when": {
+         "field": "/fromImage",
+         "in": [
+          "true"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "kind",
+      "kind": "field",
+      "field": "/typeName",
+      "title": {
+       "en-US": "Kind of document",
+       "fr-FR": "Nature du document"
+      },
+      "widget": "checks",
+      "open": true
+     },
+     {
+      "id": "status",
+      "kind": "field",
+      "field": "/status",
+      "title": {
+       "en-US": "Status",
+       "fr-FR": "Statut"
+      },
+      "widget": "chips",
+      "open": false
+     },
+     {
+      "id": "who",
+      "kind": "field",
+      "field": "/uploadedBy",
+      "title": {
+       "en-US": "Uploaded by",
+       "fr-FR": "Déposé par"
+      },
+      "widget": "checks",
+      "open": false
+     },
+     {
+      "id": "format",
+      "kind": "field",
+      "field": "/format",
+      "title": {
+       "en-US": "File format",
+       "fr-FR": "Format du fichier"
+      },
+      "widget": "chips",
+      "open": false
+     }
+    ],
+    "tiles": [
+     {
+      "id": "toReview",
+      "label": {
+       "en-US": "Ready to review",
+       "fr-FR": "Prêts à vérifier"
+      },
+      "tone": "accent",
+      "flag": "toReview"
+     },
+     {
+      "id": "reading",
+      "label": {
+       "en-US": "Being read",
+       "fr-FR": "En lecture"
+      },
+      "tone": "info",
+      "flag": "reading"
+     },
+     {
+      "id": "failed",
+      "label": {
+       "en-US": "Not read",
+       "fr-FR": "Non lus"
+      },
+      "tone": "bad",
+      "flag": "failed"
+     },
+     {
+      "id": "approved",
+      "label": {
+       "en-US": "In the master",
+       "fr-FR": "Dans le référentiel"
+      },
+      "tone": "ok",
+      "flag": "approved"
+     }
+    ],
+    "sorts": [
+     {
+      "field": "/uploadedOn",
+      "dir": "desc",
+      "label": {
+       "en-US": "Newest first",
+       "fr-FR": "Plus récents"
+      }
+     },
+     {
+      "field": "/valuesToCheck",
+      "dir": "desc",
+      "label": {
+       "en-US": "Most to check",
+       "fr-FR": "Le plus à vérifier"
+      }
+     },
+     {
+      "field": "/averageConfidence",
+      "dir": "asc",
+      "label": {
+       "en-US": "Least sure first",
+       "fr-FR": "Les moins sûrs d'abord"
+      }
+     },
+     {
+      "field": "/fileName",
+      "dir": "asc",
+      "label": {
+       "en-US": "File name",
+       "fr-FR": "Nom du fichier"
+      }
+     }
+    ],
+    "pageSize": 48,
+    "card": {
+     "layout": "vertical",
+     "layouts": [
+      "vertical",
+      "compact"
+     ],
+     "minWidth": 300,
+     "edge": "pill",
+     "title": "/fileName",
+     "overline": [
+      {
+       "field": "/typeName",
+       "widget": "text"
+      },
+      {
+       "field": "/format",
+       "widget": "mono"
+      }
+     ],
+     "pill": {
+      "field": "/status",
+      "colors": {
+       "READY": "accent",
+       "READING": "info",
+       "RECEIVED": "info",
+       "FAILED": "bad",
+       "APPROVED": "ok",
+       "REJECTED": "muted"
+      },
+      "default": "muted"
+     },
+     "lines": [
+      {
+       "field": "/result",
+       "widget": "text",
+       "options": {
+        "nolabel": true
+       }
+      },
+      {
+       "field": "/message",
+       "widget": "text",
+       "options": {
+        "nolabel": true
+       }
+      },
+      {
+       "field": "/uploadedBy",
+       "widget": "text",
+       "label": {
+        "en-US": "Uploaded by",
+        "fr-FR": "Déposé par"
+       }
+      },
+      {
+       "field": "/uploadedOn",
+       "widget": "relative",
+       "label": {
+        "en-US": "Uploaded",
+        "fr-FR": "Déposé"
+       }
+      }
+     ],
+     "tags": [
+      {
+       "flags": "state",
+       "widget": "flags"
+      }
+     ],
+     "kpis": [
+      {
+       "field": "/valuesFound",
+       "widget": "num",
+       "label": {
+        "en-US": "Values found",
+        "fr-FR": "Valeurs trouvées"
+       }
+      },
+      {
+       "field": "/valuesToCheck",
+       "widget": "num",
+       "label": {
+        "en-US": "To check",
+        "fr-FR": "À vérifier"
+       }
+      },
+      {
+       "field": "/averageConfidence",
+       "widget": "ring",
+       "options": {
+        "max": 100,
+        "green": 90,
+        "amber": 70
+       },
+       "label": {
+        "en-US": "Confidence",
+        "fr-FR": "Confiance"
+       }
+      }
+     ],
+     "actions": [
+      {
+       "service": "ebx-multimodal-ingestion@Review",
+       "label": {
+        "en-US": "Review",
+        "fr-FR": "Vérifier"
+       }
+      },
+      {
+       "action": "open"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

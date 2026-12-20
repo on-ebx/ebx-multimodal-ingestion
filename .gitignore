@@ -1,0 +1,18 @@
+# build outputs
+**/target/
+dist/
+src/main/webapp/WEB-INF/lib/*.jar
+*.class
+# internal working notes (kept in the working folder, not in the repository)
+OBSERVATIONS-FOR-PHILIPPE.md
+BUGS-FOUND.md
+CHANGES-OUTSIDE-MODULE.md
+OPEN-ITEMS.md
+_to_delete/
+# IDE / OS
+.settings/
+.project
+.classpath
+.DS_Store
+__pycache__/
+*.log

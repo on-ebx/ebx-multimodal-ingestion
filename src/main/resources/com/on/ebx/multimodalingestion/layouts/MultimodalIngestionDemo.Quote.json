@@ -1,0 +1,140 @@
+{
+ "format": "ebx-form-layout/1",
+ "name": "Quotes",
+ "model": "${model}",
+ "table": "/root/Quote",
+ "locales": [
+  "en-US"
+ ],
+ "tabs": [
+  {
+   "id": "quote",
+   "label": {
+    "en-US": "Quote",
+    "fr-FR": "Devis"
+   },
+   "count": [
+    "/lines"
+   ],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "hero",
+        "id": "hero",
+        "title": "/number",
+        "sub": [
+         "/customer",
+         "/quoteDate",
+         "/total"
+        ],
+        "chips": [
+         "/currency"
+        ],
+        "hideCreate": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 2,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "header",
+        "title": {
+         "en-US": "Quote",
+         "fr-FR": "Devis"
+        },
+        "fields": [
+         {
+          "p": "/number"
+         },
+         {
+          "p": "/customer"
+         },
+         {
+          "p": "/issuedBy"
+         },
+         {
+          "p": "/quoteDate"
+         },
+         {
+          "p": "/expiryDate"
+         }
+        ]
+       }
+      ],
+      [
+       {
+        "type": "panel",
+        "id": "money",
+        "title": {
+         "en-US": "Amount",
+         "fr-FR": "Montant"
+        },
+        "fields": [
+         {
+          "p": "/currency"
+         },
+         {
+          "p": "/total"
+         },
+         {
+          "p": "/paymentTerms"
+         }
+        ]
+       }
+      ]
+     ],
+     "ratio": "21"
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "grid",
+        "id": "lines",
+        "title": {
+         "en-US": "Lines",
+         "fr-FR": "Lignes"
+        },
+        "a": "/lines",
+        "style": "native"
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "label": {
+    "en-US": "History",
+    "fr-FR": "Historique"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "recordInfo",
+        "id": "info",
+        "style": "grid",
+        "relative": true,
+        "hideCreate": true
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "x-revision": 2
+}

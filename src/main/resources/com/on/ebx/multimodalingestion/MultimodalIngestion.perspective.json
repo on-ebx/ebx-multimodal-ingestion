@@ -1,0 +1,170 @@
+{
+  "key": "MultimodalIngestion",
+  "labelEn": "Multimodal Ingestion",
+  "activated": true,
+  "allowedProfiles": [
+    "Badministrator",
+    "RSteward",
+    "RUser",
+    "RRequester"
+  ],
+  "atlasIcon": "/ebx-multimodal-ingestion/www/icons/atlas.svg",
+  "items": [
+    {
+      "type": "section",
+      "labelEn": "Documents",
+      "labelFr": "Documents",
+      "children": [
+        {
+          "type": "action",
+          "labelEn": "Documents",
+          "labelFr": "Documents",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/documents.svg",
+          "default": true,
+          "serviceKey": "ebx-layout-designer@Explorer",
+          "explorer": "Documents",
+          "parameters": [
+            {
+              "name": "branch",
+              "value": "${dataspace}"
+            },
+            {
+              "name": "instance",
+              "value": "MultimodalIngestion"
+            },
+            {
+              "name": "xpath",
+              "value": "/root/Document"
+            }
+          ]
+        },
+        {
+          "type": "action",
+          "labelEn": "Upload documents",
+          "labelFr": "Déposer des documents",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/upload.svg",
+          "serviceKey": "ebx-multimodal-ingestion@Upload",
+          "parameters": [
+            {
+              "name": "branch",
+              "value": "${dataspace}"
+            },
+            {
+              "name": "instance",
+              "value": "MultimodalIngestion"
+            }
+          ]
+        },
+        {
+          "type": "action",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/drafts.svg",
+          "dataspace": "${dataspace}",
+          "dataset": "MultimodalIngestion",
+          "xpath": "/root/Draft"
+        },
+        {
+          "type": "action",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/documents.svg",
+          "dataspace": "${dataspace}",
+          "dataset": "MultimodalIngestion",
+          "xpath": "/root/Document"
+        },
+        {
+          "type": "action",
+          "labelEn": "Inbox (classic)",
+          "labelFr": "Boîte de réception (classique)",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/inbox.svg",
+          "serviceKey": "ebx-multimodal-ingestion@Home",
+          "parameters": [
+            {
+              "name": "branch",
+              "value": "${dataspace}"
+            },
+            {
+              "name": "instance",
+              "value": "MultimodalIngestion"
+            }
+          ],
+          "defaultWithoutExplorer": true
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "labelEn": "Demo records",
+      "labelFr": "Enregistrements de démonstration",
+      "children": [
+        {
+          "type": "action",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/types.svg",
+          "dataspace": "${dataspace}",
+          "dataset": "MultimodalIngestionDemo",
+          "xpath": "/root/Supplier"
+        },
+        {
+          "type": "action",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/drafts.svg",
+          "dataspace": "${dataspace}",
+          "dataset": "MultimodalIngestionDemo",
+          "xpath": "/root/Contract"
+        },
+        {
+          "type": "action",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/runs.svg",
+          "dataspace": "${dataspace}",
+          "dataset": "MultimodalIngestionDemo",
+          "xpath": "/root/Quote"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "labelEn": "Accuracy",
+      "labelFr": "Précision",
+      "children": [
+        {
+          "type": "action",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/tests.svg",
+          "dataspace": "${dataspace}",
+          "dataset": "MultimodalIngestion",
+          "xpath": "/root/TestDocument"
+        },
+        {
+          "type": "action",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/runs.svg",
+          "dataspace": "${dataspace}",
+          "dataset": "MultimodalIngestion",
+          "xpath": "/root/AccuracyRun"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "labelEn": "Settings",
+      "labelFr": "Réglages",
+      "children": [
+        {
+          "type": "action",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/types.svg",
+          "dataspace": "${dataspace}",
+          "dataset": "MultimodalIngestion",
+          "xpath": "/root/DocumentType"
+        },
+        {
+          "type": "action",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/fields.svg",
+          "dataspace": "${dataspace}",
+          "dataset": "MultimodalIngestion",
+          "xpath": "/root/DocumentTypeField"
+        },
+        {
+          "type": "action",
+          "iconUrl": "/ebx-multimodal-ingestion/www/icons/settings.svg",
+          "dataspace": "${dataspace}",
+          "dataset": "MultimodalIngestion",
+          "xpath": "/root/Settings"
+        }
+      ]
+    }
+  ]
+}

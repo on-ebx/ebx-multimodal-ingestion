@@ -1,0 +1,98 @@
+{
+ "format": "ebx-form-layout/1",
+ "name": "Accuracy results",
+ "model": "${model}",
+ "table": "/root/AccuracyResult",
+ "locales": [
+  "en-US"
+ ],
+ "tabs": [
+  {
+   "id": "result",
+   "label": {
+    "en-US": "Result",
+    "fr-FR": "Résultat"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "hero",
+        "id": "hero",
+        "title": "/fieldName",
+        "sub": [
+         "/run",
+         "/testDocument"
+        ],
+        "chips": [
+         "/outcome"
+        ],
+        "hideCreate": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "compare",
+        "title": {
+         "en-US": "Expected and read",
+         "fr-FR": "Attendu et lu"
+        },
+        "fields": [
+         {
+          "p": "/expected"
+         },
+         {
+          "p": "/actual"
+         },
+         {
+          "p": "/outcome"
+         },
+         {
+          "p": "/quote",
+          "w": "area",
+          "wide": true
+         }
+        ],
+        "ro": true
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "label": {
+    "en-US": "History",
+    "fr-FR": "Historique"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "recordInfo",
+        "id": "info",
+        "style": "grid",
+        "relative": true,
+        "hideCreate": true
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "x-revision": 2
+}

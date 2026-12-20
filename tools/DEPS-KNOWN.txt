@@ -1,0 +1,2 @@
+# Advisories reviewed and accepted: <advisory id> <groupId:artifactId> <reason>
+# None so far (audit of 2026-12-18: no advisory affects the bundled versions).

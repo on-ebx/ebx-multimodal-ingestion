@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC SAMPLE for ON EBX demonstrations - every name and number is invented. -->
+<SupplierSetup>
+  <LegalName>Orchard Lane Mills Inc.</LegalName>
+  <DoingBusinessAs>Orchard Lane</DoingBusinessAs>
+  <EntityType>Corporation</EntityType>
+  <TaxIdentificationNumber>84-3321907</TaxIdentificationNumber>
+  <FormedOn>2015-06-02</FormedOn>
+  <Address>
+    <Street>77 Weaver Road</Street>
+    <City>Lowell</City>
+    <State>MA</State>
+    <PostalCode>01852</PostalCode>
+    <Country>US</Country>
+  </Address>
+  <BillingContact>Morgan Pell</BillingContact>
+  <ContactEmail>ap@orchardlane.example</ContactEmail>
+  <ContactPhone>(978) 555-0119</ContactPhone>
+  <PaymentMethod>Electronic funds transfer (ACH)</PaymentMethod>
+</SupplierSetup>

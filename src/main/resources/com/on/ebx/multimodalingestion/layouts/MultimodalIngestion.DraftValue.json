@@ -1,0 +1,180 @@
+{
+ "format": "ebx-form-layout/1",
+ "name": "Values read",
+ "model": "${model}",
+ "table": "/root/DraftValue",
+ "locales": [
+  "en-US"
+ ],
+ "tabs": [
+  {
+   "id": "value",
+   "label": {
+    "en-US": "Value read",
+    "fr-FR": "Valeur lue"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "hero",
+        "id": "hero",
+        "title": "/field",
+        "sub": [
+         "/language",
+         "/confidence",
+         "/page"
+        ],
+        "chips": [
+         "/decision"
+        ],
+        "hideCreate": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 2,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "value",
+        "title": {
+         "en-US": "Value",
+         "fr-FR": "Valeur"
+        },
+        "fields": [
+         {
+          "p": "/proposedValue",
+          "w": "area",
+          "wide": true
+         },
+         {
+          "p": "/finalValue",
+          "w": "area",
+          "wide": true
+         },
+         {
+          "p": "/currentValue"
+         },
+         {
+          "p": "/decision"
+         }
+        ],
+        "note": {
+         "en-US": "The value goes into the master only when it is accepted or corrected and its record is approved.",
+         "fr-FR": "La valeur n'entre dans le référentiel qu'acceptée ou corrigée, une fois son enregistrement approuvé."
+        }
+       }
+      ],
+      [
+       {
+        "type": "panel",
+        "id": "evidence",
+        "title": {
+         "en-US": "Where it was found",
+         "fr-FR": "Où elle a été trouvée"
+        },
+        "fields": [
+         {
+          "p": "/page"
+         },
+         {
+          "p": "/quoteVerified"
+         },
+         {
+          "p": "/confidence"
+         }
+        ],
+        "ro": true
+       }
+      ]
+     ],
+     "ratio": "21"
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "quote",
+        "title": {
+         "en-US": "Words in the document",
+         "fr-FR": "Mots du document"
+        },
+        "fields": [
+         {
+          "p": "/quote",
+          "w": "area",
+          "wide": true
+         }
+        ],
+        "ro": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "who",
+        "title": {
+         "en-US": "Decision",
+         "fr-FR": "Décision"
+        },
+        "fields": [
+         {
+          "p": "/decidedBy"
+         },
+         {
+          "p": "/decidedOn"
+         },
+         {
+          "p": "/draft"
+         },
+         {
+          "p": "/id"
+         }
+        ],
+        "ro": true
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "label": {
+    "en-US": "History",
+    "fr-FR": "Historique"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "recordInfo",
+        "id": "info",
+        "style": "grid",
+        "relative": true,
+        "hideCreate": true
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "x-revision": 2
+}

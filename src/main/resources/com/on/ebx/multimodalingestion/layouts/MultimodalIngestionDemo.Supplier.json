@@ -1,0 +1,174 @@
+{
+ "format": "ebx-form-layout/1",
+ "name": "Suppliers",
+ "model": "${model}",
+ "table": "/root/Supplier",
+ "locales": [
+  "en-US"
+ ],
+ "tabs": [
+  {
+   "id": "supplier",
+   "label": {
+    "en-US": "Supplier",
+    "fr-FR": "Fournisseur"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "hero",
+        "id": "hero",
+        "title": "/legalName",
+        "sub": [
+         "/dbaName",
+         "/taxId",
+         "/city"
+        ],
+        "chips": [
+         "/status"
+        ],
+        "hideCreate": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 2,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "identity",
+        "title": {
+         "en-US": "Identity",
+         "fr-FR": "Identité"
+        },
+        "fields": [
+         {
+          "p": "/code"
+         },
+         {
+          "p": "/legalName"
+         },
+         {
+          "p": "/dbaName"
+         },
+         {
+          "p": "/entityType"
+         },
+         {
+          "p": "/taxId"
+         },
+         {
+          "p": "/registrationId"
+         },
+         {
+          "p": "/formationDate"
+         }
+        ]
+       },
+       {
+        "type": "panel",
+        "id": "address",
+        "title": {
+         "en-US": "Address",
+         "fr-FR": "Adresse"
+        },
+        "fields": [
+         {
+          "p": "/street"
+         },
+         {
+          "p": "/city"
+         },
+         {
+          "p": "/state"
+         },
+         {
+          "p": "/postalCode"
+         },
+         {
+          "p": "/country"
+         }
+        ]
+       }
+      ],
+      [
+       {
+        "type": "panel",
+        "id": "contact",
+        "title": {
+         "en-US": "Billing contact",
+         "fr-FR": "Contact facturation"
+        },
+        "fields": [
+         {
+          "p": "/contactName"
+         },
+         {
+          "p": "/contactEmail"
+         },
+         {
+          "p": "/contactPhone"
+         }
+        ]
+       },
+       {
+        "type": "panel",
+        "id": "pay",
+        "title": {
+         "en-US": "Payment and status",
+         "fr-FR": "Paiement et statut"
+        },
+        "fields": [
+         {
+          "p": "/paymentMethod"
+         },
+         {
+          "p": "/domestic"
+         },
+         {
+          "p": "/servicesInUs"
+         },
+         {
+          "p": "/status"
+         }
+        ]
+       }
+      ]
+     ],
+     "ratio": "21"
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "label": {
+    "en-US": "History",
+    "fr-FR": "Historique"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "recordInfo",
+        "id": "info",
+        "style": "grid",
+        "relative": true,
+        "hideCreate": true
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "x-revision": 2
+}

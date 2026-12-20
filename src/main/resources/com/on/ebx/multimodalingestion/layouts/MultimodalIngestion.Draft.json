@@ -1,0 +1,163 @@
+{
+ "format": "ebx-form-layout/1",
+ "name": "Records proposed",
+ "model": "${model}",
+ "table": "/root/Draft",
+ "locales": [
+  "en-US"
+ ],
+ "tabs": [
+  {
+   "id": "draft",
+   "label": {
+    "en-US": "Record proposed",
+    "fr-FR": "Enregistrement proposé"
+   },
+   "count": [
+    "/values"
+   ],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "hero",
+        "id": "hero",
+        "title": "/title",
+        "sub": [
+         "/document",
+         "/action"
+        ],
+        "chips": [
+         "/status"
+        ],
+        "hideCreate": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 2,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "target",
+        "title": {
+         "en-US": "In the master",
+         "fr-FR": "Dans le référentiel"
+        },
+        "fields": [
+         {
+          "p": "/action"
+         },
+         {
+          "p": "/matchedRecord"
+         },
+         {
+          "p": "/resultRecord"
+         },
+         {
+          "p": "/approvedBy"
+         },
+         {
+          "p": "/approvedOn"
+         }
+        ],
+        "ro": true
+       }
+      ],
+      [
+       {
+        "type": "chart",
+        "id": "decisions",
+        "title": {
+         "en-US": "Values by decision",
+         "fr-FR": "Valeurs par décision"
+        },
+        "a": "/values",
+        "by": "/decision",
+        "measure": {
+         "fn": "count"
+        },
+        "shape": "donut",
+        "hideCreate": true
+       }
+      ]
+     ],
+     "ratio": "21"
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "grid",
+        "id": "values",
+        "title": {
+         "en-US": "Values read",
+         "fr-FR": "Valeurs lues"
+        },
+        "a": "/values",
+        "style": "native"
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "meta",
+        "title": {
+         "en-US": "Details",
+         "fr-FR": "Détails"
+        },
+        "fields": [
+         {
+          "p": "/id"
+         },
+         {
+          "p": "/document"
+         },
+         {
+          "p": "/sortOrder"
+         }
+        ],
+        "ro": true
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "label": {
+    "en-US": "History",
+    "fr-FR": "Historique"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "recordInfo",
+        "id": "info",
+        "style": "grid",
+        "relative": true,
+        "hideCreate": true
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "x-revision": 2
+}

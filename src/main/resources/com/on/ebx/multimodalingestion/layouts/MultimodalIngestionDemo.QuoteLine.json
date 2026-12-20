@@ -1,0 +1,99 @@
+{
+ "format": "ebx-form-layout/1",
+ "name": "Quote lines",
+ "model": "${model}",
+ "table": "/root/QuoteLine",
+ "locales": [
+  "en-US"
+ ],
+ "tabs": [
+  {
+   "id": "line",
+   "label": {
+    "en-US": "Quote line",
+    "fr-FR": "Ligne de devis"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "hero",
+        "id": "hero",
+        "title": "/item",
+        "sub": [
+         "/quote",
+         "/lineNumber"
+        ],
+        "chips": [],
+        "hideCreate": true
+       }
+      ]
+     ]
+    },
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "panel",
+        "id": "line",
+        "title": {
+         "en-US": "Line",
+         "fr-FR": "Ligne"
+        },
+        "fields": [
+         {
+          "p": "/quote"
+         },
+         {
+          "p": "/lineNumber"
+         },
+         {
+          "p": "/item"
+         },
+         {
+          "p": "/quantity"
+         },
+         {
+          "p": "/unitPrice"
+         },
+         {
+          "p": "/amount"
+         }
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "label": {
+    "en-US": "History",
+    "fr-FR": "Historique"
+   },
+   "count": [],
+   "rows": [
+    {
+     "columns": 1,
+     "blocks": [
+      [
+       {
+        "type": "recordInfo",
+        "id": "info",
+        "style": "grid",
+        "relative": true,
+        "hideCreate": true
+       }
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "x-revision": 2
+}
