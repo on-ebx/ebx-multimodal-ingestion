@@ -11,7 +11,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.on.ebx.multimodalingestion.local.LocalReader;
 import com.onwbp.adaptation.Adaptation;
 import com.orchestranetworks.instance.Repository;
@@ -149,8 +148,10 @@ final class Reader
 		{
 			// no type given at upload: work it out
 			final List<Adaptation> candidates = DocumentTypes.candidates(dataset, Records.str(document, "candidateTypes"));
-			final TypeDetector.Choice choice = TypeDetector.choose(candidates, content, fileName, format, !"NO_AI".equals(mode), Reader.session,
-				connection, timeout);
+			final Adaptation sameFile = Reuse.earlierType(dataset, document, candidates);
+			final TypeDetector.Choice choice = sameFile != null ? new TypeDetector.Choice(sameFile, "an identical file was read as this type")
+				: TypeDetector.choose(candidates, content, fileName, format, AiPolicy.forDetection(dataset, document, candidates),
+					new AiGateway.Call(Reader.session, dataset, document, AiGateway.Purpose.CLASSIFY, null, connection, timeout));
 			if (choice.type == null)
 			{
 				Reader.status(dataset, document, "FAILED", choice.how, null);
@@ -187,23 +188,60 @@ final class Reader
 				+ "opens the document type and uses Fill in the fields.", null);
 			return;
 		}
+		// one document, several records: the lines of its table, read as another document type
+		final Adaptation linesType = Records.follow(type, "linesType", IngestionPaths.DOCUMENT_TYPE);
+		Target linesTarget = null;
+		List<FieldSpec> lineFields = new ArrayList<>();
+		if (linesType != null)
+		{
+			try
+			{
+				linesTarget = Target.of(linesType);
+				lineFields = Reader.lineFields(linesTarget, Records.str(type, "linesLink"));
+			}
+			catch (final Target.TargetException ex)
+			{
+				ModuleLog.get().warn("[multimodal-ingestion] lines of document " + pDocument + " not read: " + ex.getMessage());
+			}
+		}
+		final Extraction.Asked linesAsked = lineFields.isEmpty() ? null
+			: Extraction.asked(java.util.Collections.singletonList(Lines.field(lineFields)), java.util.Collections.singletonList("en-US")).get(0);
+		final List<Extraction.Asked> askedAi = new ArrayList<>(asked);
+		if (linesAsked != null)
+		{
+			askedAi.add(linesAsked);
+		}
 		final double threshold = Reader.threshold(dataset, type);
 		final boolean aiTakesIt = format == null || format.aiReads;
-		if ("AI_ONLY".equals(mode) && !aiTakesIt)
+		if ("AI_ONLY".equals(mode) && !aiTakesIt && Reader.policyAllowsAi(dataset, document, type))
 		{
 			Reader.status(dataset, document, "FAILED", "The AI does not read " + format.code().toUpperCase(java.util.Locale.ROOT) + " files, and the setting "
 				+ "“How documents are read” is “With AI only”. Choose another setting to read them without AI.", null);
 			return;
 		}
+		final AiPolicy.Decision policy = AiPolicy.forReading(dataset, document, type);
 		Extraction.Result result = null;
 		String aiProblem = null;
-		if (!"NO_AI".equals(mode) && aiTakesIt)
+		final Reuse.Found reused = policy.mayUseAi() && aiTakesIt && linesAsked == null ? Reuse.earlier(dataset, document, type, target, asked, policy.level)
+			: null;
+		if (reused != null)
 		{
+			result = reused.result;
+			result.note = "The same file was read with AI as document " + reused.document + ": that reading is reused, with no new AI call.";
+			ModuleLog.get().info("[multimodal-ingestion] document " + pDocument + " is identical to document " + reused.document + ": reading reused");
+		}
+		else if (policy.mayUseAi() && aiTakesIt)
+		{
+			final String typeConnection = Records.str(type, "aiConnection");
 			try
 			{
-				final JsonNode item = new ConnectorsClient(new ConnectorsBridge(Reader.session, timeout)).extract(connection,
-					Extraction.inputs(fileName, content, asked, threshold));
-				result = Extraction.read(item, asked);
+				result = AiGateway.extract(new AiGateway.Call(Reader.session, dataset, document, AiGateway.Purpose.EXTRACT, Records.str(type, "name"),
+					typeConnection == null || typeConnection.trim().isEmpty() ? connection : typeConnection.trim(), timeout), policy.level, content, fileName,
+					askedAi, threshold);
+				if (policy.reason != null)
+				{
+					result.note = result.note == null ? policy.reason : policy.reason + " " + result.note;
+				}
 			}
 			catch (final ConnectorsClient.Failure f)
 			{
@@ -216,6 +254,7 @@ final class Reader
 				aiProblem = f.getMessage();
 			}
 		}
+		final Extraction.Found linesFound = result == null || linesAsked == null ? null : result.values.remove(linesAsked.aiName);
 		final boolean withoutAi = result == null;
 		if (result == null)
 		{
@@ -234,6 +273,10 @@ final class Reader
 			{
 				result.note = "The AI could not read this document (" + aiProblem + "), so it was read without AI. " + result.note;
 			}
+			else if (!policy.mayUseAi() && !"NO_AI".equals(mode))
+			{
+				result.note = policy.reason + " It was read without AI. " + result.note;
+			}
 			else if (!aiTakesIt && !"NO_AI".equals(mode))
 			{
 				result.note = "This kind of file is read by the module itself, not by the AI. " + result.note;
@@ -243,7 +286,15 @@ final class Reader
 		{
 			Reader.addExact(result, content, fileName, asked, timeout);
 		}
-		Reader.propose(dataset, document, target, fields, asked, result, threshold);
+		final int parentDraft = Reader.propose(dataset, document, target, fields, asked, result, threshold);
+		if (linesTarget != null)
+		{
+			final List<Map<String, String>> lines = linesFound == null ? new ArrayList<>() : Lines.parse(linesFound.value, lineFields);
+			Reader.proposeLines(dataset, document, parentDraft, linesType, linesTarget, lineFields, lines);
+			final String more = lines.isEmpty() ? (withoutAi ? "Lines of a table are read with AI only." : "No line was found in the document's table.")
+				: lines.size() + " line(s) proposed, each to check.";
+			result.note = result.note == null ? more : result.note + " " + more;
+		}
 		final Map<String, Object> done = new LinkedHashMap<>();
 		done.put("status", "READY");
 		done.put("message", Reader.outcome(result, Records.str(type, "name"), withoutAi, "NO_AI".equals(mode)));
@@ -258,6 +309,11 @@ final class Reader
 			Records.modify(c, d, all);
 		});
 		ModuleLog.get().info("[multimodal-ingestion] document " + pDocument + " read: " + result.values.size() + " of " + asked.size() + " value(s) found");
+	}
+
+	private static boolean policyAllowsAi(final Adaptation pDataset, final Adaptation pDocument, final Adaptation pType)
+	{
+		return AiPolicy.forReading(pDataset, pDocument, pType).mayUseAi();
 	}
 
 	/** The message a steward reads on the document: what was found, in plain words. */
@@ -312,9 +368,10 @@ final class Reader
 	}
 
 	/** Replaces the document's proposed record by the new reading. */
-	private static void propose(final Adaptation pDataset, final Adaptation pDocument, final Target pTarget, final List<FieldSpec> pFields,
+	private static int propose(final Adaptation pDataset, final Adaptation pDocument, final Target pTarget, final List<FieldSpec> pFields,
 		final List<Extraction.Asked> pAsked, final Extraction.Result pResult, final double pThreshold) throws Exception
 	{
+		final int[] draftNumber = new int[1];
 		final Map<String, String> read = new LinkedHashMap<>();
 		for (final Extraction.Asked a : pAsked)
 		{
@@ -338,6 +395,7 @@ final class Reader
 			draft.put("status", "OPEN");
 			final Adaptation created = Records.create(c, pDataset, IngestionPaths.DRAFT, draft);
 			final String draftId = Records.id(created);
+			draftNumber[0] = Records.intOf(created, "id");
 			for (final Extraction.Asked a : pAsked)
 			{
 				final Adaptation fieldRow = pTarget.fieldRow(a.spec.name);
@@ -367,6 +425,70 @@ final class Reader
 					v.put("decision", "PENDING");
 				}
 				Records.create(c, pDataset, IngestionPaths.DRAFT_VALUE, v);
+			}
+		});
+		return draftNumber[0];
+	}
+
+	/** The fields of a line: those of its document type that are read, without the link to the record it belongs to. */
+	static List<FieldSpec> lineFields(final Target pLines, final String pLink)
+	{
+		final String link = pLink == null || pLink.trim().isEmpty() ? null
+			: "field:" + (pLink.trim().startsWith("./") ? pLink.trim() : "./" + pLink.trim().replaceFirst("^/", ""));
+		final List<FieldSpec> out = new ArrayList<>();
+		for (final FieldSpec f : pLines.fields())
+		{
+			if (f.included && (link == null || !link.equals(f.target)))
+			{
+				out.add(f);
+			}
+		}
+		return out;
+	}
+
+	/** One record proposed per line, each to check, approved after the record it belongs to. */
+	private static void proposeLines(final Adaptation pDataset, final Adaptation pDocument, final int pParent, final Adaptation pLinesType,
+		final Target pLines, final List<FieldSpec> pFields, final List<Map<String, String>> pValues) throws Exception
+	{
+		if (pValues.isEmpty())
+		{
+			return;
+		}
+		final String documentId = Records.id(pDocument);
+		Records.write(Reader.session, pDataset, c -> {
+			for (int i = 0; i < pValues.size(); i++)
+			{
+				final Map<String, String> line = pValues.get(i);
+				final Map<String, Object> draft = new LinkedHashMap<>();
+				draft.put("document", documentId);
+				draft.put("sortOrder", Integer.valueOf(2 + i));
+				draft.put("type", Records.id(pLinesType));
+				draft.put("parent", Integer.valueOf(pParent));
+				draft.put("title", Records.clip("Line " + (i + 1) + " · " + String.join(" · ", line.values()), 250));
+				draft.put("action", "CREATE");
+				draft.put("status", "OPEN");
+				final String draftId = Records.id(Records.create(c, pDataset, IngestionPaths.DRAFT, draft));
+				for (final FieldSpec f : pFields)
+				{
+					final Adaptation fieldRow = pLines.fieldRow(f.name);
+					if (fieldRow == null)
+					{
+						continue;
+					}
+					final Map<String, Object> v = new LinkedHashMap<>();
+					v.put("draft", draftId);
+					v.put("field", Records.id(fieldRow));
+					final String text = line.get(f.name);
+					if (text != null)
+					{
+						final Values.Converted conv = Values.convert(text, f);
+						v.put("proposedValue", text);
+						v.put("finalValue", conv.ok() ? conv.text : text);
+						v.put("confidence", Lines.confidence());
+					}
+					v.put("decision", "PENDING");
+					Records.create(c, pDataset, IngestionPaths.DRAFT_VALUE, v);
+				}
 			}
 		});
 	}

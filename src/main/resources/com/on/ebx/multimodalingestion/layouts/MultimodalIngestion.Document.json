@@ -1,5 +1,6 @@
 {
  "format": "ebx-form-layout/1",
+ "x-revision": 5,
  "name": "Documents",
  "model": "${model}",
  "table": "/root/Document",
@@ -130,6 +131,18 @@
          },
          {
           "p": "/fromImage"
+         },
+         {
+          "p": "/confidential"
+         },
+         {
+          "p": "/requestedBy"
+         },
+         {
+          "p": "/contentHash"
+         },
+         {
+          "p": "/workDataspace"
          }
         ],
         "ro": true
@@ -208,6 +221,5 @@
     }
    ]
   }
- ],
- "x-revision": 2
+ ]
 }

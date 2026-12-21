@@ -104,7 +104,6 @@ final class DataspaceAccess
 		{
 			pLog.info("[multimodal-ingestion] Multimodal Ingestion dataspace opened to " + added);
 		}
-		DatasetAccess.grant(pRepository, pSession, profiles, pLog);
 	}
 
 	private static boolean hasRow(final AdaptationTable pTable, final String pHome, final String pProfile)

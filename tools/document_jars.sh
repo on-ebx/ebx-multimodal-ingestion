@@ -3,14 +3,13 @@
 # Commons dependencies; all Apache License 2.0) into src/main/webapp/WEB-INF/lib, for reading files without AI.
 # Why these versions: ON EBX 6.3 ships exactly these jars in its own add-ons (Digital Asset Manager: PDFBox, POI, Commons;
 # AI Assistant: Commons Codec), so the module adds nothing the product does not already run.
-# Where they come from, in this order: DOCUMENT_JAR_DIR (a folder holding the jars under these names), then the FastTrack
-# server next to this module (ebx-addon-dama and ebx-assistant), then Maven Central. A jar whose SHA-256 is not the pinned
+# Where they come from, in this order: DOCUMENT_JAR_DIR (a folder holding the jars under these names, for example the
+# WEB-INF/lib folder of the ON EBX Digital Asset Manager add-on), then Maven Central. A jar whose SHA-256 is not the pinned
 # one (tools/document-jars.sha256) is refused.
 set -euo pipefail
 repo_dir="$(cd "$(dirname "$0")/.." && pwd)"
 pins="$repo_dir/tools/document-jars.sha256"
 lib="$repo_dir/src/main/webapp/WEB-INF/lib"
-webapps="$repo_dir/../ebx-ps-fasttrack-server/webapps"
 mkdir -p "$lib"
 sha() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 # Maven coordinates, for the download fallback
@@ -34,14 +33,10 @@ maven() {
 		curvesapi-1.08.jar) echo com/github/virtuald/curvesapi/1.08 ;;
 	esac
 }
-# where the FastTrack server keeps each jar (some without version in their name)
+# a copy in DOCUMENT_JAR_DIR, if one was named
 local_copy() {
 	local name="$1"
-	if [[ -n "${DOCUMENT_JAR_DIR:-}" && -f "$DOCUMENT_JAR_DIR/$name" ]]; then echo "$DOCUMENT_JAR_DIR/$name"; return; fi
-	case "$name" in
-		commons-codec-1.19.0.jar) echo "$webapps/ebx-assistant/WEB-INF/lib/commons-codec.jar" ;;
-		*) echo "$webapps/ebx-addon-dama/WEB-INF/lib/$name" ;;
-	esac
+	if [[ -n "${DOCUMENT_JAR_DIR:-}" ]]; then echo "$DOCUMENT_JAR_DIR/$name"; fi
 }
 while read -r expected name; do
 	[[ -z "$name" ]] && continue

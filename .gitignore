@@ -6,9 +6,10 @@ src/main/webapp/WEB-INF/lib/*.jar
 # internal working notes (kept in the working folder, not in the repository)
 OBSERVATIONS-FOR-PHILIPPE.md
 BUGS-FOUND.md
-CHANGES-OUTSIDE-MODULE.md
+CHANGES-OUTSIDE-MODULE*.md
 OPEN-ITEMS.md
 _to_delete/
+tools-internal/
 # IDE / OS
 .settings/
 .project

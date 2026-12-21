@@ -10,8 +10,6 @@ repo_dir="$(cd "$(dirname "$0")/.." && pwd)"
 pins="$repo_dir/tools/embedded-jars.sha256"
 lib="$repo_dir/src/main/webapp/WEB-INF/lib"
 store="${JACKSON_JAR_DIR:-$HOME/.local/share/on-ebx-jars/maven}"
-# in a FastTrack workspace, ebx-connectors already carries the same pinned jars
-if [[ -z "${JACKSON_JAR_DIR:-}" && -f "$repo_dir/../ebx-connectors/runtime-libs/jackson-core-2.18.12.jar" ]]; then store="$repo_dir/../ebx-connectors/runtime-libs"; fi
 mkdir -p "$lib"
 sha() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 while read -r expected name; do

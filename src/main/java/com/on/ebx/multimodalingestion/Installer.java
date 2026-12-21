@@ -50,6 +50,11 @@ final class Installer
 			final Integer explorer = LayoutInstaller.installExplorer(pRepository, pSession, pModuleName, pLog);
 			PerspectiveInstaller.install(pRepository, pSession, explorer, pLog);
 			DataspaceAccess.grant(pRepository, pSession, pLog);
+			AccessCheck.forget();
+			for (final String line : AccessCheck.missing(pRepository))
+			{
+				pLog.warn("[multimodal-ingestion] cannot open the module yet, add a permission rule (Actions › Permissions): " + line);
+			}
 			IngestionPaths.files().root().mkdirs();
 			pLog.info("[multimodal-ingestion] ready: documents kept in " + IngestionPaths.files().root().getAbsolutePath());
 		}

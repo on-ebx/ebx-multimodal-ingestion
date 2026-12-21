@@ -14,7 +14,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 /**
  * Offline tests of the parts of ebx-multimodal-ingestion that need no EBX server: field names, the request to the ebx-connectors
  * document engine, the reading of its answers (recorded in the shape of ebx-connectors' DocumentExtraction), value
- * conversion and the document store. Run by tools/test.sh with the Jackson jars only; no test framework.
+ * conversion and the document store. Run by build.sh with the Jackson jars only; no test framework.
  */
 public final class OfflineTests
 {
@@ -28,9 +28,12 @@ public final class OfflineTests
 		OfflineTests.answer();
 		OfflineTests.refusals();
 		OfflineTests.values();
+		OfflineTests.masking();
+		OfflineTests.workflowArchive();
 		OfflineTests.files();
 		OfflineTests.options();
 		LocalTests.run(OfflineTests::check);
+		LayoutCheck.run(OfflineTests::check);
 		System.out.println(OfflineTests.run + " checks, " + OfflineTests.FAILED.size() + " failed");
 		for (final String f : OfflineTests.FAILED)
 		{
@@ -56,6 +59,128 @@ public final class OfflineTests
 		{
 			throw new IllegalStateException(ex);
 		}
+	}
+
+	/** Identifiers are masked before text goes to an AI, and put back in its answer. */
+	private static void masking()
+	{
+		final String text = "Supplier: Orchard Lane Mills Inc.\nTax ID: 84-3321907\nSSN 123-45-6789\nIBAN: FR76 3000 6000 0112 3456 7890 189\n"
+			+ "Card 4111 1111 1111 1111\nContact: jane.doe@orchard-lane.example, +1 (555) 201-4477\nAccount 000123456789\n"
+			+ "Founded 2026-03-14, 250 employees, invoice total 1 250.00\nVAT FR40303265045";
+		final Masking.Masked m = Masking.mask(text);
+		OfflineTests.check("masking: tax id masked", !m.text.contains("84-3321907"));
+		OfflineTests.check("masking: ssn masked", !m.text.contains("123-45-6789"));
+		OfflineTests.check("masking: iban masked", !m.text.contains("FR76 3000") && m.text.contains("[IBAN-1]"));
+		OfflineTests.check("masking: card masked", !m.text.contains("4111 1111") && m.text.contains("[CARD-1]"));
+		OfflineTests.check("masking: e-mail masked", !m.text.contains("jane.doe@") && m.text.contains("[EMAIL-1]"));
+		OfflineTests.check("masking: phone masked", !m.text.contains("201-4477"));
+		OfflineTests.check("masking: account masked", !m.text.contains("000123456789"));
+		OfflineTests.check("masking: vat masked", !m.text.contains("FR40303265045"));
+		OfflineTests.check("masking: name kept", m.text.contains("Orchard Lane Mills Inc."));
+		OfflineTests.check("masking: date kept", m.text.contains("2026-03-14"));
+		OfflineTests.check("masking: small numbers kept", m.text.contains("250 employees") && m.text.contains("1 250.00"));
+		OfflineTests.check("masking: unmask restores", m.unmask(m.text).equals(text));
+		OfflineTests.check("masking: unmask in an answer", "84-3321907".equals(m.unmask(OfflineTests.placeholderOf(m, "84-3321907"))));
+		OfflineTests.check("masking: same value same placeholder", Masking.mask("a 84-3321907 b 84-3321907").count() == 1);
+		OfflineTests.check("masking: bad luhn not a card", !Masking.luhnOk("4111 1111 1111 1112"));
+		OfflineTests.check("masking: bad iban key not an iban", !Masking.ibanKeyOk("FR76 3000 6000 0112 3456 7890 188"));
+		OfflineTests.check("masking: unknown placeholder kept", "[ID-99]".equals(m.unmask("[ID-99]")));
+		OfflineTests.check("masking: null and empty", Masking.mask(null).count() == 0 && m.unmask(null) == null);
+		final long started = System.nanoTime();
+		Masking.mask("1".repeat(20000) + "-" + "2 ".repeat(20000) + "@".repeat(5000));
+		OfflineTests.check("masking: hostile text stays fast", System.nanoTime() - started < 2_000_000_000L);
+		OfflineTests.check("pages marked for the AI", AiGateway.withPages(java.util.Arrays.asList("one", "two")).contains("=== Page 2 ===\ntwo"));
+		OfflineTests.check("quote found on its page", AiGateway.pageOf("Tax  ID: 84-3321907", java.util.Arrays.asList("Name", "x\ntax id: 84-3321907 y")) == 2);
+		try
+		{
+			final java.util.Map<String, Object> u = Extraction.usage(Extraction.MAPPER.readTree("{\"model\":\"m-1\",\"inputTokens\":1200,\"outputTokens\":-3}"));
+			OfflineTests.check("usage read when reported", "m-1".equals(u.get("model")) && Integer.valueOf(1200).equals(u.get("inputTokens"))
+				&& !u.containsKey("outputTokens"));
+			OfflineTests.check("usage empty when not reported", Extraction.usage(Extraction.MAPPER.readTree("{}")).isEmpty());
+		}
+		catch (final Exception ex)
+		{
+			OfflineTests.check("usage: " + ex, false);
+		}
+		final FieldSpec item = new FieldSpec("item", "Item", FieldSpec.DataType.TEXT, "field:./item");
+		final FieldSpec qty = new FieldSpec("quantity", "Quantity", FieldSpec.DataType.INTEGER, "field:./quantity");
+		final java.util.List<FieldSpec> lineFields = java.util.Arrays.asList(item, qty);
+		final java.util.List<java.util.Map<String, String>> lines = Lines.parse("[{\"item\":\"Linen dress\",\"Quantity\":600,\"other\":1},"
+			+ "{\"item\":\"\"},{\"item\":\"Tags\",\"quantity\":\"850\"},\"junk\"]", lineFields);
+		OfflineTests.check("lines: one map per line, keys matched without case", lines.size() == 2 && "600".equals(lines.get(0).get("quantity"))
+			&& "Tags".equals(lines.get(1).get("item")) && !lines.get(0).containsKey("other"));
+		OfflineTests.check("lines: an object holding the array", Lines.parse("{\"lines\":[{\"item\":\"A\"}]}", lineFields).size() == 1);
+		OfflineTests.check("lines: not JSON gives none", Lines.parse("Linen dress, 600", lineFields).isEmpty() && Lines.parse(null, lineFields).isEmpty());
+		OfflineTests.check("lines: the hint names every line field", Lines.field(lineFields).hint.contains("item (Item)") && Lines.field(lineFields).hint
+			.contains("quantity (Quantity)"));
+		final StringBuilder many = new StringBuilder("[");
+		for (int i = 0; i < 300; i++)
+		{
+			many.append(i == 0 ? "" : ",").append("{\"item\":\"x").append(i).append("\"}");
+		}
+		OfflineTests.check("lines: at most " + Lines.MAX_LINES, Lines.parse(many.append(']').toString(), lineFields).size() == Lines.MAX_LINES);
+		OfflineTests.check("fingerprint is SHA-256", Reuse.fingerprint("abc").equals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
+		OfflineTests.check("policy levels only get stricter", AiPolicy.Level.FILE.stricter(AiPolicy.Level.NONE) == AiPolicy.Level.NONE
+			&& AiPolicy.Level.NONE.stricter(AiPolicy.Level.FILE) == AiPolicy.Level.NONE && AiPolicy.Level.ofCode(null) == AiPolicy.Level.FILE);
+	}
+
+	/** The workflow model shipped in the war: the Staging archive holds an EBX archive of the model's dataset. */
+	private static void workflowArchive() throws java.io.IOException
+	{
+		try (java.io.InputStream in = OfflineTests.class.getResourceAsStream("workflow/MultimodalIngestionApproval-staging.zip"))
+		{
+			OfflineTests.check("workflow: Staging archive in the module", in != null);
+			if (in == null)
+			{
+				return;
+			}
+			final java.util.List<String> names = new java.util.ArrayList<>();
+			String header = "";
+			try (java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(WorkflowArchive.model(in))))
+			{
+				for (java.util.zip.ZipEntry e = zip.getNextEntry(); e != null; e = zip.getNextEntry())
+				{
+					names.add(e.getName());
+					if ("header.xml".equals(e.getName()))
+					{
+						header = new String(zip.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+					}
+				}
+			}
+			OfflineTests.check("workflow: model archive has its header and the model's content", names.contains("header.xml")
+				&& names.stream().filter(n -> n.startsWith("MultimodalIngestionApproval.cf/")).count() == 5);
+			OfflineTests.check("workflow: model archive is for the workflow definitions", header.contains("homeName=\"Bebx-workflow-definitions\""));
+		}
+		final java.io.ByteArrayOutputStream hostile = new java.io.ByteArrayOutputStream();
+		try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(hostile))
+		{
+			zip.putNextEntry(new java.util.zip.ZipEntry("model/../../etc/passwd"));
+			zip.write(1);
+			zip.closeEntry();
+		}
+		boolean refused = false;
+		try
+		{
+			WorkflowArchive.model(new java.io.ByteArrayInputStream(hostile.toByteArray()));
+		}
+		catch (final java.io.IOException ex)
+		{
+			refused = true;
+		}
+		OfflineTests.check("workflow: an entry leaving the archive's folder is refused", refused);
+	}
+
+	private static String placeholderOf(final Masking.Masked pMasked, final String pOriginal)
+	{
+		final java.util.regex.Matcher m = Masking.PLACEHOLDER.matcher(pMasked.text);
+		while (m.find())
+		{
+			if (pOriginal.equals(pMasked.unmask(m.group())))
+			{
+				return m.group();
+			}
+		}
+		return "";
 	}
 
 	private static void check(final String pWhat, final boolean pOk)

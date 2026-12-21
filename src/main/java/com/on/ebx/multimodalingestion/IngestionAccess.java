@@ -64,6 +64,17 @@ public final class IngestionAccess implements SchemaExtensions
 		return document != null && IngestionAccess.isOwn(document, pSession) ? AccessPermission.getReadOnly() : AccessPermission.getHidden();
 	};
 
+	/** AI calls: an audit trail. Nobody changes it by hand; whoever may see the document sees its calls. */
+	private static final AccessRule AI_CALLS = (pRecord, pSession, pNode) -> {
+		if (IngestionAccess.isSteward(pSession) || pRecord == null || !pRecord.isTableOccurrence())
+		{
+			return AccessPermission.getReadOnly(UserMessage.createInfo("AI calls are written by the module only."));
+		}
+		final Object id = pRecord.get(IngestionPaths.field("document"));
+		final Adaptation document = id instanceof Integer ? Records.byId(pRecord.getContainer(), IngestionPaths.DOCUMENT, ((Integer) id).intValue()) : null;
+		return document != null && IngestionAccess.isOwn(document, pSession) ? AccessPermission.getReadOnly() : AccessPermission.getHidden();
+	};
+
 	@Override
 	public void defineExtensions(final SchemaExtensionsContext pContext)
 	{
@@ -76,6 +87,7 @@ public final class IngestionAccess implements SchemaExtensions
 		pContext.setAccessRuleOnOccurrence(IngestionPaths.TEST_DOCUMENT, IngestionAccess.STEWARD_EDITS);
 		pContext.setAccessRuleOnOccurrence(IngestionPaths.ACCURACY_RUN, IngestionAccess.STEWARD_EDITS);
 		pContext.setAccessRuleOnOccurrence(IngestionPaths.ACCURACY_RESULT, IngestionAccess.STEWARD_EDITS);
+		pContext.setAccessRuleOnOccurrence(IngestionPaths.AI_CALL, IngestionAccess.AI_CALLS);
 	}
 
 	static boolean isAdministrator(final Session pSession)

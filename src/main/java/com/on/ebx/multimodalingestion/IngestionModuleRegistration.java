@@ -1,5 +1,6 @@
 package com.on.ebx.multimodalingestion;
 
+import java.util.function.BiPredicate;
 import java.util.function.Supplier;
 
 import jakarta.servlet.annotation.WebListener;
@@ -12,6 +13,7 @@ import com.orchestranetworks.schema.Path;
 import com.orchestranetworks.service.OperationException;
 import com.orchestranetworks.service.ServiceGroupKey;
 import com.orchestranetworks.service.ServiceKey;
+import com.orchestranetworks.service.Session;
 import com.orchestranetworks.ui.selection.DatasetEntitySelection;
 import com.orchestranetworks.ui.selection.RecordEntitySelection;
 import com.orchestranetworks.ui.selection.TableViewEntitySelection;
@@ -30,7 +32,8 @@ import com.orchestranetworks.userservice.permission.UserServicePermission;
  * system-user session (the session it gives the ebx-connectors bridge; see {@link ConnectorsBridge}).
  *
  * <p>Services, offered only on the module's own dataset, in the Actions group "Multimodal Ingestion": Inbox and Upload
- * documents (dataset), Review (a document), Fill in the fields (a document type).
+ * documents (dataset), Review (a document), Fill in the fields (a document type); on every other table, Read a document
+ * and Read documents with approval (the workflow {@link ApprovalWorkflow}, installed at startup).
  */
 @WebListener
 public final class IngestionModuleRegistration extends ModuleRegistrationListener
@@ -45,6 +48,7 @@ public final class IngestionModuleRegistration extends ModuleRegistrationListene
 		log.info("[multimodal-ingestion] module " + IngestionPaths.VERSION + " starting");
 		Installer.install(pContext.getRepository(), pContext.createSystemUserSession("multimodal-ingestion"), pContext.getModuleName(), log);
 		Reader.start(pContext.getRepository(), pContext.createSystemUserSession("multimodal-ingestion-reader"), log);
+		ApprovalWorkflow.install(pContext.getRepository(), pContext.createSystemUserSession("multimodal-ingestion-workflow"), log);
 		if (!ConnectorsBridge.available())
 		{
 			log.warn("[multimodal-ingestion] ebx-connectors is not available yet: documents are kept and read once it is (it may simply start after this module)");
@@ -61,7 +65,12 @@ public final class IngestionModuleRegistration extends ModuleRegistrationListene
 		pContext.registerUserService(new OnDataset(module, HomeService.NAME, "Inbox", "Documents waiting for review, being read, or approved.", HomeService::new));
 		pContext.registerUserService(new OnDataset(module, UploadService.NAME, "Upload documents", "Upload spec sheets, forms or certificates to be read.",
 			UploadService::onModuleDataset));
-		pContext.registerUserService(new OnAnyTable(module));
+		pContext.registerUserService(new OnAnyTable(module, UploadService.TABLE_NAME, "Read a document",
+			"Drop a PDF, a scan, a photo, a Word, Excel, XML or JSON file: what is read is proposed for review, then approved into this table.",
+			UploadService::onTable, IngestionModuleRegistration::mayReadInto, true));
+		pContext.registerUserService(new OnAnyTable(module, LaunchService.NAME, "Read documents with approval",
+			"Read documents into this table in a dataspace of your own; a data steward approves before anything reaches this dataspace.",
+			LaunchService::new, IngestionModuleRegistration::mayLaunch, false));
 		pContext.registerUserService(new OnRecord(module, ReviewService.NAME, IngestionPaths.DOCUMENT, "Review",
 			"See what was read next to the document, decide on each value, approve.", ReviewService::new));
 		pContext.registerUserService(new OnRecord(module, FillFieldsService.NAME, IngestionPaths.DOCUMENT_TYPE, "Fill in the fields",
@@ -139,16 +148,29 @@ public final class IngestionModuleRegistration extends ModuleRegistrationListene
 	}
 
 	/**
-	 * "Read a document" on every table of every dataset except the module's own: the table gives the target. Shown to those
-	 * who may upload documents.
+	 * A service on every table of every dataset except the module's own: the table gives the target. "Read a document"
+	 * (also the first step of the workflow "Read documents with approval") and "Read documents with approval", which
+	 * launches that workflow.
 	 */
 	private static final class OnAnyTable implements UserServiceDeclaration.OnTableView
 	{
 		private final ServiceKey key;
+		private final String label;
+		private final String description;
+		private final Supplier<UserService<TableViewEntitySelection>> factory;
+		private final BiPredicate<Session, TableViewEntitySelection> allowed;
+		private final boolean workflowTask;
 
-		OnAnyTable(final String pModule)
+		OnAnyTable(final String pModule, final String pName, final String pLabel, final String pDescription,
+			final Supplier<UserService<TableViewEntitySelection>> pFactory, final BiPredicate<Session, TableViewEntitySelection> pAllowed,
+			final boolean pWorkflowTask)
 		{
-			this.key = ServiceKey.forModuleServiceName(pModule, UploadService.TABLE_NAME);
+			this.key = ServiceKey.forModuleServiceName(pModule, pName);
+			this.label = pLabel;
+			this.description = pDescription;
+			this.factory = pFactory;
+			this.allowed = pAllowed;
+			this.workflowTask = pWorkflowTask;
 		}
 
 		@Override
@@ -160,7 +182,7 @@ public final class IngestionModuleRegistration extends ModuleRegistrationListene
 		@Override
 		public UserService<TableViewEntitySelection> createUserService()
 		{
-			return UploadService.onTable();
+			return this.factory.get();
 		}
 
 		@Override
@@ -169,23 +191,17 @@ public final class IngestionModuleRegistration extends ModuleRegistrationListene
 			pContext.includeAllDatasets();
 			pContext.includeAllSchemaNodes();
 			pContext.setPermissionRule(pRule -> {
-				final com.onwbp.adaptation.Adaptation dataset = pRule.getEntitySelection().getDataset();
-				if (IngestionPaths.isOwnDataset(dataset))
-				{
-					return UserServicePermission.getDisabled();
-				}
-				final com.onwbp.adaptation.Adaptation own = IngestionPaths.dataset(dataset.getHome().getRepository());
-				return own != null && IngestionAccess.mayUpload(pRule.getSession(), own) ? UserServicePermission.getEnabled()
-					: UserServicePermission.getDisabled();
+				final TableViewEntitySelection selection = pRule.getEntitySelection();
+				return !IngestionPaths.isOwnDataset(selection.getDataset()) && this.allowed.test(pRule.getSession(), selection)
+					? UserServicePermission.getEnabled() : UserServicePermission.getDisabled();
 			});
 		}
 
 		@Override
 		public void defineProperties(final UserServicePropertiesDefinitionContext pContext)
 		{
-			pContext.setLabel(UserMessage.createInfo("Read a document"));
-			pContext.setDescription(UserMessage.createInfo("Drop a PDF, a scan, a photo, a Word, Excel, XML or JSON file: what is read is proposed for "
-				+ "review, then approved into this table."));
+			pContext.setLabel(UserMessage.createInfo(this.label));
+			pContext.setDescription(UserMessage.createInfo(this.description));
 			pContext.setGroup(IngestionModuleRegistration.SERVICE_GROUP);
 		}
 
@@ -193,7 +209,28 @@ public final class IngestionModuleRegistration extends ModuleRegistrationListene
 		public void declareWebComponent(final WebComponentDeclarationContext pContext)
 		{
 			pContext.setAvailableAsToolbarAction(true);
+			if (this.workflowTask)
+			{
+				// a workflow step: the task's own buttons (Submit for approval, Cancel) end it
+				pContext.setAvailableAsWorkflowUserTask(true, true);
+			}
 		}
+	}
+
+	/** Who may read a document into this table: an uploader, or the person who launched the request working here. */
+	static boolean mayReadInto(final Session pSession, final TableViewEntitySelection pSelection)
+	{
+		final com.onwbp.adaptation.Adaptation own = IngestionPaths.dataset(pSelection.getDataset().getHome().getRepository());
+		return own != null && (IngestionAccess.mayUpload(pSession, own) || ApprovalWorkflow.isRequester(pSession, pSelection.getDataset().getHome()));
+	}
+
+	/** Who may launch "Read documents with approval" here: a table that a document type fills, outside a running request. */
+	static boolean mayLaunch(final Session pSession, final TableViewEntitySelection pSelection)
+	{
+		final com.onwbp.adaptation.Adaptation target = pSelection.getDataset();
+		final com.onwbp.adaptation.Adaptation own = IngestionPaths.dataset(target.getHome().getRepository());
+		return own != null && !DocumentTypes.forTable(own, target, pSelection.getTable().getTablePath()).isEmpty()
+			&& ApprovalWorkflow.requestOn(target.getHome()) == null && LaunchService.mayLaunch(pSession, target.getHome().getRepository());
 	}
 
 	/** A record service of a table of the module's dataset. */

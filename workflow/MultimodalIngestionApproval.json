@@ -1,0 +1,287 @@
+{
+ "dataContext": {
+  "variables": [
+   {
+    "name": "initialDataspace",
+    "direction": "in"
+   },
+   {
+    "name": "dataset",
+    "direction": "in"
+   },
+   {
+    "name": "tableXpath",
+    "direction": "in"
+   },
+   {
+    "name": "dataspace",
+    "direction": "inout"
+   },
+   {
+    "name": "requester",
+    "direction": "in"
+   }
+  ]
+ },
+ "model": {
+  "name": "MultimodalIngestionApproval",
+  "label": {
+   "en_US": "[Multimodal Ingestion] Read documents with approval",
+   "fr_FR": "[Multimodal Ingestion] Lire des documents avec approbation"
+  },
+  "description": {
+   "en_US": "Read documents into a table in a dataspace of your own; a data steward compares and approves, then the dataspace is merged.",
+   "fr_FR": "Lire des documents dans une table, dans un espace de données à soi ; un gestionnaire compare et approuve, puis l'espace est fusionné."
+  },
+  "owner": "Badministrator",
+  "launching": {
+   "quick": true,
+   "synchronous": true
+  },
+  "moduleName": "ebx-multimodal-ingestion",
+  "permissionsOnInstances": {
+   "create": "Beveryone",
+   "agentAccessForAdmin": "Badministrator",
+   "creatorIsViewer": true
+  },
+  "startNodeId": 0
+ },
+ "nodes": [
+  {
+   "nodeId": 0,
+   "kind": "scriptTask",
+   "label": "Create the request dataspace",
+   "firstInProcess": true,
+   "hiddenInGraphicalView": false,
+   "executionModeOfNextStep": "synchronous",
+   "scriptClass": "ebx-root-1.0@com.orchestranetworks.workflow.beans.ScriptTaskCreateBranchI18n",
+   "beanParams": [
+    {
+     "name": "initialBranch",
+     "value": "${initialDataspace}"
+    },
+    {
+     "name": "label",
+     "value": "Read documents with approval"
+    },
+    {
+     "name": "copyPermissionsFromParent",
+     "value": "true"
+    },
+    {
+     "name": "ensureBranchClosingOnWorkflowTermination",
+     "value": "true"
+    },
+    {
+     "name": "ensureBranchDeletionOnWorkflowTermination",
+     "value": "true"
+    }
+   ],
+   "scriptMode": "library",
+   "scriptLibrary": true,
+   "outputMappingParams": [
+    {
+     "name": "newHome",
+     "value": "dataspace"
+    }
+   ]
+  },
+  {
+   "nodeId": 1,
+   "kind": "userTask",
+   "label": "Read documents and submit",
+   "hiddenInGraphicalView": false,
+   "executionModeOfNextStep": "synchronous",
+   "userTaskVersion": 2,
+   "agentAccess": "blocked",
+   "agentGuidance": "askHuman",
+   "serviceDeclarationKey": "ebx-multimodal-ingestion@ReadDocument",
+   "profiles": [
+    "Beveryone"
+   ],
+   "offeredToProfiles": [
+    "Beveryone"
+   ],
+   "input": {
+    "parameters": [
+     {
+      "name": "service",
+      "value": "ebx-multimodal-ingestion@ReadDocument"
+     },
+     {
+      "name": "branch",
+      "value": "${dataspace}"
+     },
+     {
+      "name": "instance",
+      "value": "${dataset}"
+     },
+     {
+      "name": "xpath",
+      "value": "${tableXpath}"
+     }
+    ]
+   },
+   "enableReject": true,
+   "enableConfirmationRequest": false,
+   "enableComment": true,
+   "commentStrategyCode": "requiredIfRejected",
+   "customizedAcceptLabel": {
+    "en_US": "Submit for approval",
+    "fr_FR": "Soumettre pour approbation"
+   },
+   "customizedRejectLabel": {
+    "en_US": "Cancel the request",
+    "fr_FR": "Annuler la demande"
+   },
+   "termination": {
+    "completionStrategy": "allWorkItemsCompleted",
+    "rejectionThreshold": 0
+   }
+  },
+  {
+   "nodeId": 2,
+   "kind": "condition",
+   "label": "Submitted?",
+   "hiddenInGraphicalView": false,
+   "executionModeOfNextStep": "synchronous",
+   "scriptClass": "ebx-root-1.0@com.orchestranetworks.workflow.beans.ConditionIsLastUserTaskAccepted",
+   "conditionLibrary": true
+  },
+  {
+   "nodeId": 3,
+   "kind": "userTask",
+   "label": "Approve the documents read",
+   "hiddenInGraphicalView": false,
+   "executionModeOfNextStep": "synchronous",
+   "userTaskVersion": 2,
+   "agentAccess": "blocked",
+   "agentGuidance": "askHuman",
+   "serviceDeclarationKey": "ebx-root-1.0@default",
+   "profiles": [
+    "RSteward"
+   ],
+   "offeredToProfiles": [
+    "RSteward"
+   ],
+   "input": {
+    "parameters": [
+     {
+      "name": "service",
+      "value": "@default"
+     },
+     {
+      "name": "branch",
+      "value": "${dataspace}"
+     },
+     {
+      "name": "instance",
+      "value": "${dataset}"
+     },
+     {
+      "name": "xpath",
+      "value": "${tableXpath}"
+     },
+     {
+      "name": "trackingInfo",
+      "value": "ApprovalStep"
+     }
+    ]
+   },
+   "enableReject": true,
+   "enableConfirmationRequest": false,
+   "enableComment": true,
+   "commentStrategyCode": "requiredIfRejected",
+   "customizedAcceptLabel": {
+    "en_US": "Approve and merge",
+    "fr_FR": "Approuver et fusionner"
+   },
+   "customizedRejectLabel": {
+    "en_US": "Send back",
+    "fr_FR": "Renvoyer"
+   },
+   "termination": {
+    "completionStrategy": "allWorkItemsCompleted",
+    "rejectionThreshold": 0
+   }
+  },
+  {
+   "nodeId": 4,
+   "kind": "condition",
+   "label": "Approved?",
+   "hiddenInGraphicalView": false,
+   "executionModeOfNextStep": "synchronous",
+   "scriptClass": "ebx-root-1.0@com.orchestranetworks.workflow.beans.ConditionIsLastUserTaskAccepted",
+   "conditionLibrary": true
+  },
+  {
+   "nodeId": 5,
+   "kind": "scriptTask",
+   "label": "Merge into the master",
+   "hiddenInGraphicalView": false,
+   "executionModeOfNextStep": "synchronous",
+   "scriptClass": "ebx-root-1.0@com.orchestranetworks.workflow.beans.ScriptTaskMergeBranch",
+   "beanParams": [
+    {
+     "name": "branchName",
+     "value": "${dataspace}"
+    }
+   ],
+   "scriptMode": "library",
+   "scriptLibrary": true
+  },
+  {
+   "nodeId": 6,
+   "kind": "scriptTask",
+   "label": "Close the cancelled request",
+   "hiddenInGraphicalView": false,
+   "executionModeOfNextStep": "synchronous",
+   "scriptClass": "ebx-root-1.0@com.orchestranetworks.workflow.beans.ScriptTaskCloseBranch",
+   "beanParams": [
+    {
+     "name": "branchName",
+     "value": "${dataspace}"
+    }
+   ],
+   "scriptMode": "library",
+   "scriptLibrary": true
+  }
+ ],
+ "links": [
+  {
+   "fromNodeId": 0,
+   "toNodeId": 1,
+   "role": "default"
+  },
+  {
+   "fromNodeId": 1,
+   "toNodeId": 2,
+   "role": "default"
+  },
+  {
+   "fromNodeId": 2,
+   "toNodeId": 3,
+   "role": "ifTrue"
+  },
+  {
+   "fromNodeId": 2,
+   "toNodeId": 6,
+   "role": "ifFalse"
+  },
+  {
+   "fromNodeId": 3,
+   "toNodeId": 4,
+   "role": "default"
+  },
+  {
+   "fromNodeId": 4,
+   "toNodeId": 1,
+   "role": "ifFalse"
+  },
+  {
+   "fromNodeId": 4,
+   "toNodeId": 5,
+   "role": "ifTrue"
+  }
+ ]
+}

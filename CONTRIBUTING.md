@@ -1,10 +1,17 @@
 # Contributing
 
+## How changes reach main
+
+- Work on a branch of your own (`feature/<short-name>` or `fix/<short-name>`), never on `main`.
+- Open a pull request to `main` and fill in its checklist. The maintainer (`.github/CODEOWNERS`) reviews and approves every pull request; a push after the approval asks for a new one. `main` refuses direct pushes, force pushes and deletion for everyone else (`tools/protect-main.sh` sets this up).
+- One subject per pull request; squash-merge.
+- Never commit a document that is not synthetic, a key, a password or an EBX license.
+
 ## Build and test
 
 ```bash
-./build.sh                       # generates the models and layouts, compiles, runs the offline tests, builds the war
-python3 -I tools/deps_check.py   # bundled jars and their OSV advisories (needs network; --offline for the list only)
+EBX_LIB_DIR=<folder with ebx.jar> ./build.sh   # compiles, runs the offline tests (including the layout check), builds the war
+java -cp "src/main/webapp/WEB-INF/lib/*" tools/DepsCheck.java   # bundled jars and their OSV advisories (needs network; --offline for the list only)
 ```
 
 To score reading without AI on the samples, after a build:
@@ -20,10 +27,10 @@ A change to the field matcher should not lower that score. Put the before and af
 
 ## Coding standards
 
-The module follows the conventions of the other on-ebx accelerators (ebx-connectors, ebx-data-catalog) and of FastTrack:
+The module follows the conventions of the other on-ebx accelerators (ebx-connectors, ebx-data-catalog):
 
-- **Java 17**, the main language. Python is used only in build tools.
-- **No new runtime dependency** without a reason in the pull request, an entry in `THIRD-PARTY-NOTICES.md`, a SHA-256 pin, and a clean `deps_check.py`. Prefer the JDK and the libraries already bundled.
+- **Java 17**, the only language of the module and its tools; EBX Script where a step belongs in EBX. No Python.
+- **No new runtime dependency** without a reason in the pull request, an entry in `THIRD-PARTY-NOTICES.md`, a SHA-256 pin, and a clean `DepsCheck`. Prefer the JDK and the libraries already bundled.
 - **Style:**
   - tabs;
   - braces on their own line;
@@ -31,7 +38,7 @@ The module follows the conventions of the other on-ebx accelerators (ebx-connect
   - fields read through `this.`;
   - static calls through the class name.
 - **Small classes with one job.** A new kind of file is one more `Processor` in `local/`. A new page is one more user service.
-- **EBX API only.** Internal classes are allowed only behind a reflective lookup that fails softly, with a log line, as in `DatasetAccess`.
+- **Public ON EBX API only.** No internal class, no reflection. Where the public API cannot do something (dataset permission rules, for example), the module says what an administrator should do, as `AccessCheck` does.
 - **Every user-facing text** is plain and short, says what happened and what to do next, and is HTML-escaped on output.
 - **Every action checks the role on the server**, not only by hiding a button.
 

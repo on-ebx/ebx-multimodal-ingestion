@@ -56,6 +56,7 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 
 	private static final ObjectKey FORM = ObjectKey.forName("upload");
 	private static final Path TYPE = Path.parse("type");
+	private static final Path CONFIDENTIAL = Path.parse("confidential");
 
 	private final boolean fromTable;
 	/** The module's own dataset. */
@@ -71,6 +72,8 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 	private final List<String> problems = new ArrayList<>();
 	private String flash;
 	private Integer open;
+	/** In a request of the workflow "Read documents with approval": its dataspace, where what is approved goes. */
+	private String workDataspace;
 
 	private UploadService(final boolean pFromTable)
 	{
@@ -104,6 +107,18 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 			final String label = Target.label(this.targetDataset.getSchemaNode().getNode(this.targetTable));
 			this.targetLabel = label == null ? this.targetTable.format() : label;
 			this.dataset = IngestionPaths.dataset(this.targetDataset.getHome().getRepository());
+			if (ApprovalWorkflow.requestOn(this.targetDataset.getHome()) != null)
+			{
+				this.workDataspace = this.targetDataset.getHome().getKey().getName();
+				if (this.dataset != null)
+				{
+					// the documents already read in this request, listed again when the person comes back to it
+					for (final Adaptation d : Records.select(this.dataset, IngestionPaths.DOCUMENT, "./workDataspace=" + Records.quote(this.workDataspace)))
+					{
+						this.uploaded.add(Integer.valueOf(Records.intOf(d, "id")));
+					}
+				}
+			}
 		}
 		else
 		{
@@ -125,12 +140,24 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 			}
 			type.addFacetEnumeration(types);
 		}
+		final BeanElement confidential = def.createElement(UploadService.CONFIDENTIAL, SchemaTypeName.XS_BOOLEAN);
+		confidential.setLabel("Confidential");
+		confidential.setDescription("Ticked: these files are never sent to an AI. They are read on this server only, and every value is left To check.");
+		confidential.setMinOccurs(0);
+		confidential.setDefaultValue(Boolean.FALSE);
 		for (int i = 1; i <= UploadService.FILES; i++)
 		{
 			final BeanElement file = def.createElement(Path.parse("file" + i), BeanDefinition.OSD_FILE_UPLOAD);
 			file.setLabel("File " + i); // a blank label is ignored: EBX would show the path (file2)
 		}
 		pBuilder.registerBean(UploadService.FORM, def);
+	}
+
+	/** An uploader, or (in a request) the person who launched it. */
+	private boolean mayRead(final Session pSession)
+	{
+		return this.dataset != null && (IngestionAccess.mayUpload(pSession, this.dataset)
+			|| this.workDataspace != null && ApprovalWorkflow.isRequester(pSession, this.targetDataset.getHome()));
 	}
 
 	private void refreshCandidates()
@@ -153,16 +180,20 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 		pConfigurator.setDetectionOfLostModificationDisabled(true);
 		pConfigurator.setContent((com.orchestranetworks.userservice.UserServicePane) (pPane, pWriter) -> this.write(pWriter, session));
 		final List<UIButtonSpec> left = new ArrayList<>();
-		if (this.dataset != null && IngestionAccess.mayUpload(session, this.dataset))
+		if (this.mayRead(session))
 		{
-			if (!this.candidates.isEmpty())
+			if (!this.candidates.isEmpty() && (this.workDataspace == null || ApprovalWorkflow.step(session) != ApprovalWorkflow.Step.FINISHED))
 			{
 				left.add(pConfigurator.newSubmitButton("Read documents", this::upload));
 			}
-			else if (this.fromTable && IngestionAccess.isAdministrator(session) && !DocumentTypes.isPimProducts(this.targetDataset, this.targetTable))
+			else if (this.fromTable && this.workDataspace == null && IngestionAccess.isAdministrator(session) && !DocumentTypes.isPimProducts(this.targetDataset, this.targetTable))
 			{
 				left.add(pConfigurator.newSubmitButton("Set up reading for this table", this::setUp));
 			}
+		}
+		if (this.workDataspace != null && ApprovalWorkflow.step(session) == ApprovalWorkflow.Step.READING && this.mayRead(session))
+		{
+			left.add(pConfigurator.newSubmitButton("Finish reading", this::finishReading));
 		}
 		if (!this.fromTable && this.dataset != null)
 		{
@@ -175,13 +206,14 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 
 	private void write(final UserServicePaneWriter pWriter, final Session pSession)
 	{
-		pWriter.add("<style>" + Html.CSS + UploadService.DROP_CSS + "</style><div class='didx'>");
+		Html.assets(pWriter);
+		pWriter.add("<div class='didx'>");
 		if (this.dataset == null)
 		{
 			pWriter.add("<div class='msg ko'>Multimodal Ingestion did not start correctly on this server: see multimodal-ingestion.log in the EBX home.</div></div>");
 			return;
 		}
-		if (!IngestionAccess.mayUpload(pSession, this.dataset))
+		if (!this.mayRead(pSession))
 		{
 			pWriter.add("<div class='msg info'>Reading documents is open to data stewards and administrators on this server.</div></div>");
 			return;
@@ -208,9 +240,17 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 		}
 		if (this.fromTable)
 		{
+			if (this.workDataspace != null && ApprovalWorkflow.step(pSession) == ApprovalWorkflow.Step.FINISHED)
+			{
+				pWriter.add("<div class='msg ok'>Reading is finished. Use <b>Submit for approval</b> at the top to send it to a data steward, or "
+					+ "<b>Cancel the request</b>.</div>");
+			}
 			pWriter.add("<p>Drop a document and the module reads it as " + Html.esc(this.typeOffered ? "one of " + this.candidates.size() + " document types"
-				: "“" + Records.str(this.candidates.get(0), "name") + "”") + ". What it finds is proposed for review; nothing is written to "
-				+ Html.esc(this.targetLabel) + " before a steward approves.</p>");
+				: "“" + Records.str(this.candidates.get(0), "name") + "”") + ". " + (this.workDataspace == null
+					? "What it finds is proposed for review; nothing is written to " + Html.esc(this.targetLabel) + " before a steward approves."
+					: "Review what it finds and approve it: it goes into this request's own dataspace. When every document is approved or "
+						+ "rejected, <b>Finish reading</b>, then <b>Submit for approval</b>: a data steward compares it with " + Html.esc(this.targetLabel)
+						+ " and approves it there.") + "</p>");
 		}
 		pWriter.add("<div id='didx_drop' class='drop' tabindex='0' role='button' aria-label='Drop files here or choose them'>"
 			+ "<div class='big'>Drop files here</div><div class='muted'>or <u>choose files</u> · up to " + UploadService.FILES
@@ -222,6 +262,7 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 		{
 			pWriter.addFormRow(UploadService.TYPE);
 		}
+		pWriter.addFormRow(UploadService.CONFIDENTIAL);
 		for (int i = 1; i <= UploadService.FILES; i++)
 		{
 			pWriter.addFormRow(Path.parse("file" + i));
@@ -230,24 +271,16 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 		pWriter.add("</div>");
 		pWriter.add("<p class='muted'>Accepted: " + Html.esc(DocumentFiles.ACCEPTED) + ". Largest file: " + Reader.intSetting(this.dataset, "maxFileMegabytes", 20)
 			+ " MB.</p>");
-		pWriter.addJS(UploadService.DROP_JS);
 		if (!this.uploaded.isEmpty())
 		{
 			final String url = pWriter.getURLForAjaxRequest(this::ajax);
 			final UIButtonSpec openButton = pWriter.newSubmitButton("Open", this::openDocument);
 			openButton.setId("didx_open");
 			pWriter.add("<h3>Just uploaded</h3><table class='list' id='didx_up'><tr><th>Document</th><th>Type</th><th>Status</th><th></th></tr></table>");
-			pWriter.add("<div style='display:none'>");
+			pWriter.add(Html.page("upload", url, "poll", "true"));
+			pWriter.add("<div class='didx-hide'>");
 			pWriter.addButton(openButton);
 			pWriter.add("</div>");
-			pWriter.addJS(Html.JS + "(function(){var u=" + Html.js(url) + ";"
-				+ "window.didxOpen=async function(id){var r=JSON.parse(await didxAjax(u,{op:'open',id:id}));if(r.error){alert(r.error);return;}"
-				+ "document.getElementById('didx_open').click();};"
-				+ "async function poll(){var r=JSON.parse(await didxAjax(u,{op:'state'}));var t=document.getElementById('didx_up');var rows='<tr><th>Document</th>"
-				+ "<th>Type</th><th>Status</th><th></th></tr>';var busy=false;r.forEach(function(d){busy=busy||d.status==='READING'||d.status==='RECEIVED';"
-				+ "rows+='<tr><td>'+d.name+'</td><td>'+d.type+'</td><td>'+d.badge+(d.message?'<div class=\"muted\">'+d.message+'</div>':'')+'</td><td>'+"
-				+ "(d.status==='READY'?'<button class=\"btn small\" onclick=\"didxOpen('+d.id+')\">Review</button>':'')+'</td></tr>';});t.innerHTML=rows;"
-				+ "if(busy){setTimeout(poll,3000);}}poll();})();");
 		}
 		pWriter.add("</div>");
 	}
@@ -300,8 +333,14 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 
 	private UserServiceEventOutcome upload(final UserServiceEventContext pContext)
 	{
+		if (this.workDataspace != null && ApprovalWorkflow.step(pContext.getSession()) == ApprovalWorkflow.Step.FINISHED)
+		{
+			this.problems.add("Reading is finished for this request: submit it or cancel it.");
+			return null;
+		}
 		final ValueContext form = pContext.getValueContext(UploadService.FORM);
 		final String type = this.typeOffered ? (String) form.getValue(UploadService.TYPE) : null;
+		final boolean confidential = Boolean.TRUE.equals(form.getValue(UploadService.CONFIDENTIAL));
 		final String candidateCodes = this.fromTable ? DocumentTypes.joinCodes(this.candidates) : null;
 		int added = 0;
 		for (int i = 1; i <= UploadService.FILES; i++)
@@ -324,7 +363,8 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 				{
 					content = in.readNBytes((int) Math.min(max + 1, Integer.MAX_VALUE - 8));
 				}
-				this.uploaded.add(Integer.valueOf(Approval.upload(pContext.getSession(), this.dataset, type, candidateCodes, file.getName(), content)));
+				this.uploaded.add(Integer.valueOf(Approval.upload(pContext.getSession(), this.dataset, type, candidateCodes, file.getName(), content, confidential,
+					this.workDataspace)));
 				added++;
 			}
 			catch (final Exception ex)
@@ -341,6 +381,20 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 			this.problems.add("Add at least one file.");
 		}
 		return null;
+	}
+
+	private UserServiceEventOutcome finishReading(final UserServiceEventContext pContext)
+	{
+		try
+		{
+			// the work item opens again, with its own Submit for approval
+			return UserServiceNext.nextWorkItem(ApprovalWorkflow.finishReading(pContext.getSession(), this.dataset, this.workDataspace), true);
+		}
+		catch (final RuntimeException ex)
+		{
+			this.problems.add(ex.getMessage() == null ? ex.toString() : ex.getMessage());
+			return null;
+		}
 	}
 
 	private void ajax(final UserServiceAjaxContext pContext, final UserServiceAjaxResponse pResponse)
@@ -375,13 +429,13 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 			}
 			final ObjectNode o = list.addObject();
 			o.put("id", id.intValue());
-			o.put("name", Html.esc(Records.str(d, "fileName")));
+			// plain values: the page's script inserts them as text
+			o.put("name", Records.str(d, "fileName"));
 			final String typeName = Records.str(d, "typeName");
-			o.put("type", typeName == null ? "<span class='muted'>finding out…</span>"
-				: Html.esc(typeName) + (Records.bool(d, "typeDetected") ? " <span class='muted'>(found by the module)</span>" : ""));
+			o.put("type", typeName == null ? "finding out…" : typeName + (Records.bool(d, "typeDetected") ? " (found by the module)" : ""));
 			o.put("status", Records.str(d, "status"));
-			o.put("badge", Html.status(Records.str(d, "status")));
-			o.put("message", "FAILED".equals(Records.str(d, "status")) ? Html.esc(Records.clip(Records.str(d, "message"), 300)) : "");
+			o.put("statusLabel", Html.statusWord(Records.str(d, "status")));
+			o.put("message", "FAILED".equals(Records.str(d, "status")) ? Records.clip(Records.str(d, "message"), 300) : "");
 		}
 		pResponse.getWriter().add(list.toString());
 	}
@@ -408,28 +462,4 @@ final class UploadService<S extends DatasetEntitySelection> implements UserServi
 	{
 		return pOutcome;
 	}
-
-	private static final String DROP_CSS = ".didx .drop{border:2px dashed #9aa5b1;border-radius:10px;padding:26px;text-align:center;cursor:pointer;"
-		+ "margin:10px 0;background:#fafbfc}.didx .drop.over{border-color:#2f6fde;background:#eef4ff}.didx .drop .big{font-size:16px;font-weight:600}"
-		+ ".didx .drop .names{margin-top:8px;font-size:13px}.didx .drop .names div{padding:2px 0}";
-
-	/**
-	 * Drag and drop over EBX's own file fields: the dropped (or chosen) files are put, one per field, into the native file
-	 * inputs, which are then hidden, so the upload stays EBX's own multipart form with its own size checks.
-	 */
-	private static final String DROP_JS = "(function(){var z=document.getElementById('didx_drop');if(!z){return;}var pick=document.getElementById('didx_pick');"
-		+ "var box=document.getElementById('didx_native');var ins=box?Array.prototype.slice.call(box.querySelectorAll('input[type=file]')):[];"
-		+ "if(!ins.length||typeof DataTransfer==='undefined'){z.style.display='none';return;}"
-		+ "ins.forEach(function(i){var r=i.closest('tr');if(r){r.style.display='none';}});"
-		+ "function esc(s){return s.replace(/[&<>\"']/g,function(c){return '&#'+c.charCodeAt(0)+';';});}"
-		+ "function put(files){var names=document.getElementById('didx_names');var list=Array.prototype.slice.call(files);var html='';"
-		+ "ins.forEach(function(inp,k){var dt=new DataTransfer();if(k<list.length){dt.items.add(list[k]);html+='<div>'+esc(list[k].name)+' · '"
-		+ "+Math.max(1,Math.round(list[k].size/1024))+' KB</div>';}inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));});"
-		+ "if(list.length>ins.length){html+='<div class=\"muted\">Only the first '+ins.length+' files are kept: drop the others next.</div>';}"
-		+ "names.innerHTML=html;}"
-		+ "z.addEventListener('click',function(){pick.click();});z.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();pick.click();}});"
-		+ "pick.addEventListener('change',function(){put(pick.files);});"
-		+ "['dragenter','dragover'].forEach(function(n){z.addEventListener(n,function(e){e.preventDefault();z.classList.add('over');});});"
-		+ "['dragleave','drop'].forEach(function(n){z.addEventListener(n,function(e){e.preventDefault();z.classList.remove('over');});});"
-		+ "z.addEventListener('drop',function(e){if(e.dataTransfer&&e.dataTransfer.files){put(e.dataTransfer.files);}});})();";
 }

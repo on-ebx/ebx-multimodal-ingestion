@@ -1,5 +1,6 @@
 {
  "format": "ebx-form-layout/1",
+ "x-revision": 6,
  "name": "Document types",
  "model": "${model}",
  "table": "/root/DocumentType",
@@ -89,6 +90,21 @@
          },
          {
           "p": "/pimFamily"
+         },
+         {
+          "p": "/linesType"
+         },
+         {
+          "p": "/linesLink"
+         },
+         {
+          "p": "/governedMode"
+         },
+         {
+          "p": "/workflow"
+         },
+         {
+          "p": "/workflowParameter"
          }
         ],
         "note": {
@@ -137,6 +153,12 @@
          },
          {
           "p": "/threshold"
+         },
+         {
+          "p": "/aiUse"
+         },
+         {
+          "p": "/aiConnection"
          }
         ]
        }
@@ -233,6 +255,5 @@
     }
    ]
   }
- ],
- "x-revision": 2
+ ]
 }

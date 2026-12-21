@@ -124,6 +124,18 @@ public final class FieldMatcher
 		{
 			firstLanguage.putIfAbsent(a.spec, a.language);
 		}
+		// a translatable value with no language mark goes to the document's own language, when the type asks for it
+		final String language = FieldMatcher.languageOf(pContent.allText());
+		if (language != null)
+		{
+			for (final Extraction.Asked a : pAsked)
+			{
+				if (a.spec.translatable && language.equals(FieldMatcher.lang(a.language)))
+				{
+					firstLanguage.put(a.spec, a.language);
+				}
+			}
+		}
 		final Map<String, Candidate> best = new HashMap<>();
 		// exact pairs (forms, XML, JSON, tables)
 		for (final LocalContent.Pair p : pContent.pairs)
@@ -150,6 +162,12 @@ public final class FieldMatcher
 			{
 				FieldMatcher.sentence(best, pContent, a, firstLanguage);
 			}
+		}
+		// running text: parties, governing law, signatories, start date, durations under their heading, the title
+		for (final TextCues.Cue cue : TextCues.find(pContent, pAsked, best.keySet()))
+		{
+			FieldMatcher.keep(best, cue.asked, new Candidate(cue.value, cue.quote, cue.page, pContent.fromImage ? LocalContent.Source.OCR
+				: LocalContent.Source.TEXT, cue.score));
 		}
 		for (final Extraction.Asked a : pAsked)
 		{
@@ -180,6 +198,13 @@ public final class FieldMatcher
 	private static final Pattern DATE_IN_TEXT = Pattern.compile("(?i)\\b(?:\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[/.]\\d{1,2}[/.]\\d{4}|"
 		+ "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?\\s+\\d{1,2},?\\s+\\d{4}|"
 		+ "\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?\\s+\\d{4})\\b");
+
+	/** The first date written in a text, or null. */
+	static Matcher dateIn(final String pText)
+	{
+		final Matcher m = FieldMatcher.DATE_IN_TEXT.matcher(pText);
+		return m.find() ? m : null;
+	}
 
 	/**
 	 * For a date or number field still empty: the sentence that holds the field's words, and in it the value of that type
@@ -839,6 +864,35 @@ public final class FieldMatcher
 			w.lang = pSpec.name.matches(".*[a-z0-9](En|EN)$") ? "en" : pSpec.name.matches(".*[a-z0-9](Fr|FR)$") ? "fr" : null;
 		}
 		return w;
+	}
+
+	private static final Set<String> EN_WORDS = new HashSet<>(Arrays.asList("the", "and", "of", "to", "with", "for", "is", "are", "this", "that", "from",
+		"by", "or", "be", "will", "your", "on", "at", "as", "which"));
+
+	private static final Set<String> FR_WORDS = new HashSet<>(Arrays.asList("le", "la", "les", "et", "des", "du", "un", "une", "pour", "avec", "est",
+		"sont", "dans", "sur", "par", "au", "aux", "ce", "cette", "qui"));
+
+	/**
+	 * The language of a document, "en" or "fr", from its most common short words; null when the text is too short or
+	 * mixed (a bilingual sheet keeps its labels' language marks).
+	 */
+	static String languageOf(final String pText)
+	{
+		int en = 0;
+		int fr = 0;
+		final Matcher w = FieldMatcher.WORD.matcher(Values.fold(pText == null ? "" : pText));
+		int seen = 0;
+		while (w.find() && seen++ < 20000)
+		{
+			final String word = w.group();
+			en += FieldMatcher.EN_WORDS.contains(word) ? 1 : 0;
+			fr += FieldMatcher.FR_WORDS.contains(word) ? 1 : 0;
+		}
+		if (en + fr < 8)
+		{
+			return null;
+		}
+		return en >= 3 * fr ? "en" : fr >= 3 * en ? "fr" : null;
 	}
 
 	static String lang(final String pTag)

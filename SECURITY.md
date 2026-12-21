@@ -24,26 +24,35 @@ Report a suspected vulnerability privately to the maintainers (ON EBX accelerato
 **Web pages.**
 - Every value is HTML-escaped. JavaScript strings are escaped.
 - Page actions are sent by POST.
-- Every action checks the person's role on the server: stewards decide and approve, administrators set up document types.
+- Every action checks the person's role on the server: stewards decide and approve (in a request of the workflow, its requester too, in its dataspace), administrators set up document types.
 
 **Writes.**
 - Nothing reaches a target table before a steward approves.
 - Approval writes with the steward's own session, so EBX's permissions, triggers and validation apply.
 - Values still "To check" stop an approval until the steward decides on them.
+- **Read documents with approval:** the person who started a request (recorded by the module at launch, not taken from the page) reviews and approves, but only into the request's own child dataspace, with their own EBX rights. The master changes only when a member of the role Steward approves the step and the workflow merges. The workflow model the module installs never replaces one that exists.
 
 **Secrets.**
 - The module stores no API key. Keys live in the ebx-connectors connection, encrypted by EBX.
 - No key, password or document content is written to the logs.
 
 **Data sent outside.**
-- With AI, the document is sent to the model named in the ebx-connectors connection.
+- Only `AiGateway` calls an AI model, through ebx-connectors. It sends what `AiPolicy` allows: the whole file, the text with identifiers masked (`Masking`), or nothing. The setting *Without AI*, the *Confidential* tick and each document type's *What the AI may see* can only make this stricter.
+- Each call is written to the **AI calls** table before anything is sent; if that write fails, nothing is sent. The rows are read-only on screen.
+- Masking patterns are bounded (no nested repetition), so a hostile text cannot make them slow; card and IBAN candidates are checked with their own keys.
 - With "Without AI", nothing leaves the server.
+
+**Integration with ebx-connectors.** The module calls the ebx-connectors documents engine through the in-JVM MBean that ebx-connectors publishes for other modules (`com.on.ebx.connectors:type=InJvmMcp`, operation `handle`), with one JSON-RPC message per call. It is a public, documented contract of ebx-connectors, not an internal class. The call is made as the system user after the module's own permission checks, because the engine requires the Connectors MANAGE right that stewards should not hold.
+
+**Running Tesseract.** Text recognition without AI starts the Tesseract program with `ProcessBuilder`: no shell, a fixed executable (`-Debx.multimodalingestion.tesseract`, a usual install path, or `tesseract` on `PATH`), arguments built by the module (never from a file name or a document), a language setting checked against `[A-Za-z_]{2,20}(\+[A-Za-z_]{2,20}){0,5}`, temporary input and output files, and a time limit after which the process is killed. A code scanner may report the process start; this is the reviewed, intended use.
+
+**Public ON EBX API only.** No internal EBX class and no reflection. Dataset permissions, for which there is no public API, are left to an administrator, and the module says which profiles need a rule (`AccessCheck`).
 
 ## Third-party libraries
 
 Bundled jars are listed, with their licenses, in `THIRD-PARTY-NOTICES.md`. Each is pinned by SHA-256 (`tools/document-jars.sha256`).
 
-`python3 -I tools/deps_check.py` lists the jars and asks OSV (https://osv.dev) for the advisories published against them. Only coordinates and versions are sent. `tools/DEPS-KNOWN.txt` lists advisories that were reviewed and accepted.
+`java -cp "src/main/webapp/WEB-INF/lib/*" tools/DepsCheck.java` lists the jars and asks OSV (https://osv.dev) for the advisories published against them. Only coordinates and versions are sent. `tools/DEPS-KNOWN.txt` lists advisories that were reviewed and accepted.
 
 **Audit of 2026-12-18:** no published advisory affects the bundled versions.
 
@@ -58,10 +67,9 @@ Bundled jars are listed, with their licenses, in `THIRD-PARTY-NOTICES.md`. Each 
 | Log4j API | 2.25.5 | CVE-2026-49844, fixed in 2.25.5 | not affected |
 | Commons Codec, Collections4, Logging, Math3, SparseBitSet, curvesapi | as pinned | none found | not affected |
 
-Run `tools/deps_check.py --require-osv` on a machine that can reach OSV before each release.
+Run `java -cp "src/main/webapp/WEB-INF/lib/*" tools/DepsCheck.java --require-osv` on a machine that can reach OSV before each release.
 
 ## Known limits
 
-- `DatasetAccess` sets the module's dataset permissions through an internal EBX class (`AdaptationBridge`), found by reflection. Where it is missing, the module logs this and permissions are set by hand. A code scanner may flag the reflection.
 - Without `-Debx.multimodalingestion.tesseract`, Tesseract is searched for on `PATH`. Set the property on production servers.
 - The ebx-connectors document reader is not yet hardened against hostile files (its known issue C3-01). The setting **Business users may upload** is off by default for that reason.

@@ -1,6 +1,6 @@
 # Synthetic sample documents
 
-Made by `tools/make_samples.py`. Every company, person, address and number is invented; brands AURELE, BRUME and NORDLYS are the fictional brands of the PIM demo data. No customer or confidential document is used.
+Every company, person, address and number is invented; brands AURELE, BRUME and NORDLYS are the fictional brands of the PIM demo data. No customer or confidential document is used.
 
 `expected.json` holds the values each document should give, for the accuracy runs.
 

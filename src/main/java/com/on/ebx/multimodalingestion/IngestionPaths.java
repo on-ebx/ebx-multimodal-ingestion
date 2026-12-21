@@ -13,7 +13,7 @@ import com.orchestranetworks.schema.Path;
 public final class IngestionPaths
 {
 	public static final String MODULE_NAME = "ebx-multimodal-ingestion";
-	public static final String VERSION = "1.0.0";
+	public static final String VERSION = "1.1.0";
 
 	public static final String DATASPACE_LABEL = "Multimodal Ingestion";
 	public static final String DATASET_LABEL = "Multimodal Ingestion";
@@ -39,6 +39,7 @@ public final class IngestionPaths
 	public static final Path TEST_DOCUMENT = Path.parse("/root/TestDocument");
 	public static final Path ACCURACY_RUN = Path.parse("/root/AccuracyRun");
 	public static final Path ACCURACY_RESULT = Path.parse("/root/AccuracyResult");
+	public static final Path AI_CALL = Path.parse("/root/AiCall");
 
 	private IngestionPaths()
 	{

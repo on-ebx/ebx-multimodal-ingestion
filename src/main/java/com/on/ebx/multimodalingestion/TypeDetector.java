@@ -4,12 +4,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.on.ebx.multimodalingestion.local.FieldMatcher;
 import com.on.ebx.multimodalingestion.local.LocalContent;
 import com.on.ebx.multimodalingestion.local.LocalReader;
 import com.onwbp.adaptation.Adaptation;
-import com.orchestranetworks.service.Session;
 
 /**
  * Works out which document type a file is, so the person uploading does not have to say.
@@ -38,8 +36,9 @@ final class TypeDetector
 	}
 
 	static Choice choose(final List<Adaptation> pCandidates, final byte[] pContent, final String pFileName, final DocumentFiles.Format pFormat,
-		final boolean pMayUseAi, final Session pSession, final String pConnection, final int pSeconds)
+		final AiPolicy.Decision pPolicy, final AiGateway.Call pCall)
 	{
+		final int pSeconds = pCall.seconds;
 		if (pCandidates.isEmpty())
 		{
 			return new Choice(null, "No active document type to choose from. An administrator sets one up (Settings › Document types, or "
@@ -62,11 +61,13 @@ final class TypeDetector
 		{
 			// not readable without AI: the AI may still tell
 		}
+		final java.util.Map<Adaptation, Integer> foundBy = new java.util.HashMap<>();
 		if (content != null)
 		{
 			for (final Adaptation t : pCandidates)
 			{
 				final int found = TypeDetector.found(t, content);
+				foundBy.put(t, Integer.valueOf(found));
 				if (found > bestFound)
 				{
 					second = bestFound;
@@ -84,9 +85,23 @@ final class TypeDetector
 			return new Choice(best, "its labels match this type best (" + bestFound + " fields found)");
 		}
 		// 2. with AI: pick among the candidates
-		if (pMayUseAi && pFormat != null && pFormat.aiReads)
+		if (pPolicy.mayUseAi() && pFormat != null && pFormat.aiReads)
 		{
-			final Adaptation byAi = TypeDetector.askAi(pCandidates, pContent, pFileName, pSession, pConnection, pSeconds);
+			// the AI chooses among the plausible types only: those whose labels the document holds at least half as well as the best
+			final List<Adaptation> plausible = new java.util.ArrayList<>();
+			for (final Adaptation t : pCandidates)
+			{
+				final int found = foundBy.getOrDefault(t, Integer.valueOf(0)).intValue();
+				if (content == null || bestFound == 0 || 2 * found >= bestFound)
+				{
+					plausible.add(t);
+				}
+			}
+			if (plausible.size() == 1)
+			{
+				return new Choice(plausible.get(0), "its labels match this type best (" + bestFound + " fields found)");
+			}
+			final Adaptation byAi = TypeDetector.askAi(plausible, pContent, pFileName, pPolicy.level, pCall);
 			if (byAi != null)
 			{
 				return new Choice(byAi, "the AI recognised it");
@@ -119,11 +134,13 @@ final class TypeDetector
 		}
 	}
 
-	private static Adaptation askAi(final List<Adaptation> pCandidates, final byte[] pContent, final String pFileName, final Session pSession,
-		final String pConnection, final int pSeconds)
+	private static Adaptation askAi(final List<Adaptation> pCandidates, final byte[] pContent, final String pFileName, final AiPolicy.Level pLevel,
+		final AiGateway.Call pCall)
 	{
 		final FieldSpec kind = new FieldSpec("documentType", "Kind of document", FieldSpec.DataType.OPTION, "field:./documentType");
-		final StringBuilder hint = new StringBuilder("Which of these kinds of document is this file? ");
+		// the kind is not written in the document: without saying so, models answer nothing
+		final StringBuilder hint = new StringBuilder("This value is not written in the document: judge the document as a whole and always answer "
+			+ "with the one option that describes it best. As snippet, give its title or first line. The options: ");
 		for (final Adaptation t : pCandidates)
 		{
 			kind.options.put(Records.id(t), Records.str(t, "name"));
@@ -134,9 +151,7 @@ final class TypeDetector
 		final List<Extraction.Asked> asked = Extraction.asked(Collections.singletonList(kind), Arrays.asList("en-US"));
 		try
 		{
-			final JsonNode item = new ConnectorsClient(new ConnectorsBridge(pSession, pSeconds)).extract(pConnection,
-				Extraction.inputs(pFileName, pContent, asked, 0.5));
-			final Extraction.Found f = Extraction.read(item, asked).values.get(asked.get(0).aiName);
+			final Extraction.Found f = AiGateway.extract(pCall, pLevel, pContent, pFileName, asked, 0.5).values.get(asked.get(0).aiName);
 			if (f == null || f.value == null)
 			{
 				return null;

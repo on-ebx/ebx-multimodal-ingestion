@@ -60,6 +60,18 @@ final class Target
 		this.languages = l.isEmpty() ? Arrays.asList("en-US") : l;
 	}
 
+	/** The same target in another dataspace (governed mode: the child dataspace of an approval). */
+	Target in(final com.onwbp.adaptation.AdaptationHome pHome) throws TargetException
+	{
+		final Adaptation dataset = pHome.findAdaptationOrNull(this.dataset.getAdaptationName());
+		if (dataset == null)
+		{
+			throw new TargetException("The dataset " + this.dataset.getAdaptationName().getStringName() + " is not in the dataspace "
+				+ pHome.getKey().getName() + ".");
+		}
+		return new Target(this.type, dataset, dataset.getTable(this.table.getTablePath()));
+	}
+
 	/** The target in plain words, for example "product of PIM / Global" or "Suppliers". */
 	String label()
 	{

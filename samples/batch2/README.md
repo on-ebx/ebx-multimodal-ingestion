@@ -1,6 +1,6 @@
 # Synthetic samples, batch 2
 
-Made by `tools/make_samples_more.py`. Every name and number is invented.
+Every name and number is invented.
 
 | File | Document type to choose | What it tests |
 |---|---|---|

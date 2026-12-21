@@ -56,7 +56,7 @@ final class HomeService implements UserService<DatasetEntitySelection>
 
 	private void write(final UserServicePaneWriter pWriter, final Session pSession)
 	{
-		pWriter.add("<style>" + Html.CSS + "</style>");
+		Html.assets(pWriter);
 		final List<Adaptation> mine = new ArrayList<>();
 		for (final Adaptation d : Records.select(this.dataset, IngestionPaths.DOCUMENT, null))
 		{
@@ -108,11 +108,11 @@ final class HomeService implements UserService<DatasetEntitySelection>
 		h.append("<div class='bar'>");
 		if (IngestionAccess.mayUpload(pSession, this.dataset))
 		{
-			h.append("<button class='btn' onclick=\"document.getElementById('didx_upload').click()\">Upload documents</button>");
+			h.append(Html.action("btn", "Upload documents", "upload"));
 		}
 		if (steward && ready > 0)
 		{
-			h.append("<button class='btn sec' onclick='didxOpen(0)'>Review the next document</button>");
+			h.append(Html.action("btn sec", "Review the next document", "open", "id", "0"));
 		}
 		h.append("</div>");
 		h.append("<div class='tiles'>").append(HomeService.tile("ready", ready, "waiting for review")).append(HomeService.tile("", reading, "being read"))
@@ -120,6 +120,10 @@ final class HomeService implements UserService<DatasetEntitySelection>
 		if (!ConnectorsBridge.available())
 		{
 			h.append("<div class='msg ko'>Documents cannot be read on this server: ebx-connectors is not installed or not started. They can still be uploaded.</div>");
+		}
+		if (IngestionAccess.isAdministrator(pSession))
+		{
+			h.append(HomeService.accessNotice(this.dataset));
 		}
 		h.append("<h3>").append(steward ? "Documents" : "Your documents").append("</h3>");
 		if (mine.isEmpty())
@@ -146,19 +150,36 @@ final class HomeService implements UserService<DatasetEntitySelection>
 				}
 				h.append("</td><td class='muted'>").append(Html.esc(Records.str(d, "uploadedBy"))).append(" · ")
 					.append(Html.esc(Values.format((Date) d.get(IngestionPaths.field("uploadedOn"))))).append("</td><td>");
-				h.append("<button class='btn small").append("READY".equals(s) && steward ? "" : " sec").append("' onclick='didxOpen(").append(Records.id(d))
-					.append(")'>").append("READY".equals(s) && steward ? "Review" : "Open").append("</button></td></tr>");
+				h.append(Html.action("READY".equals(s) && steward ? "btn small" : "btn small sec", "READY".equals(s) && steward ? "Review" : "Open", "open", "id",
+					Records.id(d))).append("</td></tr>");
 			}
 			h.append("</table>");
 		}
+		// while documents are being read, the page is drawn again after 5 seconds
+		h.append(Html.page("home", url, "refresh", reading > 0 ? "5000" : "0"));
 		h.append("</div>");
 		pWriter.add(h.toString());
+		pWriter.add("<div class='didx-hide'>");
 		pWriter.addButton(openButton);
 		pWriter.addButton(uploadButton);
-		pWriter.add("<style>#didx_upload{display:none}</style>");
-		pWriter.addJS(Html.JS + "window.didxOpen=async function(id){var r=JSON.parse(await didxAjax(" + Html.js(url) + ",{op:'open',id:id}));"
-			+ "if(r.error){alert(r.error);return;}document.getElementById('didx_open').click();};"
-			+ (reading > 0 ? "setTimeout(function(){document.getElementById('didx_open').click();},5000);" : ""));
+		pWriter.add("</div>");
+	}
+
+	/** Tells administrators which perspective profiles cannot open the dataspace or dataset yet ({@link AccessCheck}). */
+	private static String accessNotice(final Adaptation pDataset)
+	{
+		final List<String> missing = AccessCheck.missing(pDataset.getHome().getRepository());
+		if (missing.isEmpty())
+		{
+			return "";
+		}
+		final StringBuilder h = new StringBuilder("<div class='msg ko'>These profiles cannot open Multimodal Ingestion yet. "
+			+ "Add a rule for each in the dataset's (and, if listed, the dataspace's) Actions › Permissions:<ul>");
+		for (final String line : missing)
+		{
+			h.append("<li>").append(Html.esc(line)).append("</li>");
+		}
+		return h.append("</ul>Read-only profiles still upload: the module writes their documents.</div>").toString();
 	}
 
 	private static String tile(final String pClass, final int pCount, final String pWhat)
@@ -172,7 +193,7 @@ final class HomeService implements UserService<DatasetEntitySelection>
 		try
 		{
 			final int id = Integer.parseInt(pContext.getParameter("id"));
-			final Integer target = id == 0 ? ReviewService.nextToReview(this.dataset, pContext.getSession(), -1) : Integer.valueOf(id);
+			final Integer target = id == 0 ? ReviewService.nextToReview(this.dataset, pContext.getSession(), null) : Integer.valueOf(id);
 			if (target == null)
 			{
 				throw new IllegalStateException("No document is waiting for review.");

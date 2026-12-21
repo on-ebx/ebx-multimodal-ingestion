@@ -62,7 +62,8 @@ final class FillFieldsService implements UserService<RecordEntitySelection>
 
 	private void write(final UserServicePaneWriter pWriter, final Session pSession)
 	{
-		final StringBuilder h = new StringBuilder("<style>" + Html.CSS + "</style><div class='didx'>");
+		Html.assets(pWriter);
+		final StringBuilder h = new StringBuilder("<div class='didx'>");
 		if (this.flash != null)
 		{
 			h.append("<div class='msg ").append(this.flashOk ? "ok" : "ko").append("'>").append(Html.esc(this.flash)).append("</div>");

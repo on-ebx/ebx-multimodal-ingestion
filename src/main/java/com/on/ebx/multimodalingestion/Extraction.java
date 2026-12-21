@@ -174,6 +174,33 @@ public final class Extraction
 		return inputs;
 	}
 
+	/**
+	 * The model and token counts of an answer, when ebx-connectors reports them ({@code model}, {@code inputTokens},
+	 * {@code outputTokens} in the item); empty until it does.
+	 */
+	public static Map<String, Object> usage(final JsonNode pItem)
+	{
+		final Map<String, Object> usage = new LinkedHashMap<>();
+		if (pItem == null)
+		{
+			return usage;
+		}
+		final String model = pItem.path("model").asText("").trim();
+		if (!model.isEmpty())
+		{
+			usage.put("model", model.length() > 120 ? model.substring(0, 120) : model);
+		}
+		for (final String name : new String[] { "inputTokens", "outputTokens" })
+		{
+			final JsonNode n = pItem.path(name);
+			if (n.isIntegralNumber() && n.asLong() >= 0 && n.asLong() <= Integer.MAX_VALUE)
+			{
+				usage.put(name, Integer.valueOf(n.asInt()));
+			}
+		}
+		return usage;
+	}
+
 	/** Reads the engine's item (the {@code document} of {@code connectors_call}'s answer). */
 	public static Result read(final JsonNode pItem, final List<Asked> pAsked)
 	{

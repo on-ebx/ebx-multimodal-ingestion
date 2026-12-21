@@ -32,6 +32,11 @@ final class Seeds
 		final String code, name, description, kind, dataspace, dataset, table, family, languages;
 		final String[] keys;
 		final Map<String, String> hints = new LinkedHashMap<>();
+		/** What the AI may see of documents of this type ({@link AiPolicy}); whole file unless set. */
+		String aiUse = "FILE";
+		/** For a document with a table of lines: the code of the line type and the link field of the line table. */
+		String linesType;
+		String linesLink;
 
 		Seed(final String pCode, final String pName, final String pDescription, final String pKind, final String pDataspace, final String pDataset,
 			final String pTable, final String pFamily, final String pLanguages, final String... pKeys)
@@ -46,6 +51,19 @@ final class Seeds
 			this.family = pFamily;
 			this.languages = pLanguages;
 			this.keys = pKeys;
+		}
+
+		Seed lines(final String pType, final String pLink)
+		{
+			this.linesType = pType;
+			this.linesLink = pLink;
+			return this;
+		}
+
+		Seed aiUse(final String pLevel)
+		{
+			this.aiUse = pLevel;
+			return this;
 		}
 
 		Seed hint(final String pTarget, final String pHint)
@@ -83,16 +101,18 @@ final class Seeds
 					.hint("field:./name", "The product name in French, when the sheet gives one."),
 			new Seed("SUPPLIER_SETUP", "Supplier setup form",
 				"A new supplier's setup or registration form: legal name, tax number, address, contact and payment method.", "TABLE", demo,
-				demoSet, "/root/Supplier", null, "en-US", "field:./taxId")
+				demoSet, "/root/Supplier", null, "en-US", "field:./taxId").aiUse("TEXT_MASKED")
 					.hint("field:./taxId", "The federal tax or employer identification number, digits and dashes as printed.")
 					.hint("field:./domestic", "Yes when the supplier says it is a United States company."),
 			new Seed("NDA", "Non-disclosure agreement",
 				"A signed non-disclosure agreement: the parties, when it starts, how long it lasts and which law applies.", "TABLE", demo,
-				demoSet, "/root/Contract", null, "en-US", "field:./title")
+				demoSet, "/root/Contract", null, "en-US", "field:./title").aiUse("TEXT_MASKED")
 					.hint("field:./title", "A short title: the kind of agreement and the two parties, for example NDA – Northwind / Contoso.")
 					.hint("field:./confidentialityYears", "How many years the confidentiality obligations last after the agreement ends."),
-			new Seed("QUOTE", "Quote", "A quote or estimate: number, customer, dates, currency, total and payment terms.", "TABLE", demo, demoSet,
-				"/root/Quote", null, "en-US", "field:./number")
+			new Seed("QUOTE_LINE", "Quote line", "One line of a quote's table of items: item, quantity, unit price and amount. Read with its quote.",
+				"TABLE", demo, demoSet, "/root/QuoteLine", null, "en-US"),
+			new Seed("QUOTE", "Quote", "A quote or estimate: number, customer, dates, currency, total and payment terms, and its lines.", "TABLE", demo,
+				demoSet, "/root/Quote", null, "en-US", "field:./number").lines("QUOTE_LINE", "./quote")
 					.hint("field:./total", "The grand total of the quote, taxes included when shown, without the currency symbol."));
 	}
 
@@ -142,6 +162,9 @@ final class Seeds
 			v.put("targetTable", pSeed.table);
 			v.put("pimFamily", pSeed.family);
 			v.put("languages", pSeed.languages);
+			v.put("aiUse", pSeed.aiUse);
+			v.put("linesType", pSeed.linesType);
+			v.put("linesLink", pSeed.linesLink);
 			v.put("active", Boolean.FALSE);
 			Records.create(c, pDataset, IngestionPaths.DOCUMENT_TYPE, v);
 		});

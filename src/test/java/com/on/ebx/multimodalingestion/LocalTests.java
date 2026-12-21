@@ -20,6 +20,8 @@ final class LocalTests
 
 	static void run(final BiConsumer<String, Boolean> pCheck)
 	{
+		LocalTests.runningText(pCheck);
+		LocalTests.language(pCheck);
 		final BiConsumer<String, Object[]> eq = (w, p) -> pCheck.accept(w + " (expected " + p[0] + ", got " + p[1] + ")",
 			p[0] == null ? p[1] == null : p[0].equals(p[1]));
 		// file kinds come from the content, not the name
@@ -107,5 +109,77 @@ final class LocalTests
 		out.add(new FieldSpec("contactName", "Billing contact", FieldSpec.DataType.TEXT, "field:./contactName"));
 		out.add(new FieldSpec("years", "Confidentiality lasts (years)", FieldSpec.DataType.INTEGER, "field:./years"));
 		return out;
+	}
+	/** Running text: parties, law, signatories, start date, a duration under its heading, an option named in the title. */
+	private static void runningText(final BiConsumer<String, Boolean> pCheck)
+	{
+		final com.on.ebx.multimodalingestion.local.LocalContent c = new com.on.ebx.multimodalingestion.local.LocalContent(
+			com.on.ebx.multimodalingestion.local.FileKind.TEXT);
+		c.pages.add("Service Agreement\n1. Parties\nThis Agreement is entered into on March 3, 2026 between Alder Mills Ltd. (the \"Provider\") and\n"
+			+ "Birch & Co., a Texas company.\n2. Term\nIt lasts two (2) years.\n3. Law\nIt is governed by the laws of the State of Texas, without regard to conflicts.\n"
+			+ "By: Casey Lund        By: Drew Moss\nTitle: CEO           Title: CFO");
+		final FieldSpec kind = new FieldSpec("kind", "Kind of agreement", FieldSpec.DataType.OPTION, "field:./kind");
+		kind.options.put("SVC", "Service agreement");
+		kind.options.put("NDA", "Non-disclosure agreement");
+		final java.util.List<FieldSpec> fields = java.util.Arrays.asList(kind,
+			new FieldSpec("p1", "First party", FieldSpec.DataType.TEXT, "field:./p1"),
+			new FieldSpec("p2", "Second party", FieldSpec.DataType.TEXT, "field:./p2"),
+			new FieldSpec("start", "Effective on", FieldSpec.DataType.DATE, "field:./start"),
+			new FieldSpec("term", "Term (months)", FieldSpec.DataType.INTEGER, "field:./term"),
+			new FieldSpec("law", "Governing law", FieldSpec.DataType.TEXT, "field:./law"),
+			new FieldSpec("signed", "Signed by", FieldSpec.DataType.TEXT, "field:./signed"));
+		final java.util.List<Extraction.Asked> asked = Extraction.asked(fields, java.util.Arrays.asList("en-US"));
+		final Extraction.Result r = com.on.ebx.multimodalingestion.local.FieldMatcher.match(c, asked);
+		final java.util.function.Function<String, String> v = n -> {
+			for (final Extraction.Asked a : asked)
+			{
+				if (a.spec.name.equals(n) && r.values.get(a.aiName) != null)
+				{
+					return r.values.get(a.aiName).value;
+				}
+			}
+			return null;
+		};
+		pCheck.accept("running text: option named in the title (" + v.apply("kind") + ")", "SVC".equals(v.apply("kind")));
+		pCheck.accept("running text: first party (" + v.apply("p1") + ")", "Alder Mills Ltd.".equals(v.apply("p1")));
+		pCheck.accept("running text: second party (" + v.apply("p2") + ")", "Birch & Co.".equals(v.apply("p2")));
+		pCheck.accept("running text: entered into on (" + v.apply("start") + ")", "2026-03-03".equals(v.apply("start")));
+		pCheck.accept("running text: years under the Term heading, in months (" + v.apply("term") + ")", "24".equals(v.apply("term")));
+		pCheck.accept("running text: governing law (" + v.apply("law") + ")", "State of Texas".equals(v.apply("law")));
+		pCheck.accept("running text: signatories side by side (" + v.apply("signed") + ")", "Casey Lund; Drew Moss".equals(v.apply("signed")));
+		pCheck.accept("running text: values read without AI are never sure", r.values.values().stream().allMatch(f -> f.withoutAi && f.confidence < 0.9));
+	}
+	/** A translatable value with no language mark goes to the document's own language. */
+	private static void language(final BiConsumer<String, Boolean> pCheck)
+	{
+		final FieldSpec name = new FieldSpec("name", "Nom du produit", FieldSpec.DataType.TEXT, "field:./name");
+		name.translatable = true;
+		final java.util.List<Extraction.Asked> asked = Extraction.asked(java.util.Arrays.asList(name), java.util.Arrays.asList("en-US", "fr-FR"));
+		final LocalContent fr = new LocalContent(FileKind.TEXT);
+		fr.pages.add("Fiche technique\nNom du produit : Robe chemise en popeline\nLa robe est livrée avec une ceinture et des boutons. Elle est "
+			+ "lavable en machine pour un entretien simple, dans le respect de la matière et des couleurs.");
+		final Extraction.Result r = FieldMatcher.match(fr, asked);
+		String where = null;
+		for (final Extraction.Asked a : asked)
+		{
+			if (r.values.containsKey(a.aiName))
+			{
+				where = a.language;
+			}
+		}
+		pCheck.accept("language: a French sheet fills the French value (" + where + ")", "fr-FR".equals(where));
+		final LocalContent en = new LocalContent(FileKind.TEXT);
+		en.pages.add("Spec sheet\nNom du produit : Poplin shirt dress\nThe dress comes with a belt and buttons. It is machine washable for easy care, "
+			+ "and the colour will stay with the fabric for years.");
+		final Extraction.Result r2 = FieldMatcher.match(en, asked);
+		String where2 = null;
+		for (final Extraction.Asked a : asked)
+		{
+			if (r2.values.containsKey(a.aiName))
+			{
+				where2 = a.language;
+			}
+		}
+		pCheck.accept("language: an English sheet fills the English value (" + where2 + ")", "en-US".equals(where2));
 	}
 }

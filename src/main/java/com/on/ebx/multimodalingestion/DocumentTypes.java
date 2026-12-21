@@ -22,11 +22,14 @@ final class DocumentTypes
 	{
 	}
 
-	/** The active document types that fill this table of this dataset. */
+	/** The active document types that fill this table of this dataset (in a request's dataspace: of the dataspace it came from). */
 	static List<Adaptation> forTable(final Adaptation pModuleDataset, final Adaptation pTargetDataset, final Path pTable)
 	{
 		final List<Adaptation> out = new ArrayList<>();
-		final String space = pTargetDataset.getHome().getKey().getName();
+		// in a request of the workflow "Read documents with approval", the types of the dataspace it was launched from
+		final com.onwbp.adaptation.AdaptationHome home = pTargetDataset.getHome();
+		final com.onwbp.adaptation.AdaptationHome master = ApprovalWorkflow.requestOn(home) == null ? home : home.getParentBranch();
+		final String space = master == null ? home.getKey().getName() : master.getKey().getName();
 		final String dataset = pTargetDataset.getAdaptationName().getStringName();
 		final String table = pTable.format();
 		for (final Adaptation t : Records.select(pModuleDataset, IngestionPaths.DOCUMENT_TYPE, "./active=true"))
@@ -150,7 +153,22 @@ final class DocumentTypes
 		final List<Adaptation> out = new ArrayList<>();
 		if (pCodes == null || pCodes.trim().isEmpty())
 		{
-			out.addAll(Records.select(pModuleDataset, IngestionPaths.DOCUMENT_TYPE, "./active=true"));
+			// a type that only reads the lines of another type's table is not a document of its own
+			final java.util.Set<String> lineTypes = new java.util.HashSet<>();
+			for (final Adaptation t : Records.select(pModuleDataset, IngestionPaths.DOCUMENT_TYPE, "./active=true"))
+			{
+				if (Records.str(t, "linesType") != null)
+				{
+					lineTypes.add(Records.str(t, "linesType"));
+				}
+			}
+			for (final Adaptation t : Records.select(pModuleDataset, IngestionPaths.DOCUMENT_TYPE, "./active=true"))
+			{
+				if (!lineTypes.contains(Records.id(t)))
+				{
+					out.add(t);
+				}
+			}
 			return out;
 		}
 		for (final String c : pCodes.split(","))
